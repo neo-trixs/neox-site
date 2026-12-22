@@ -1,6 +1,6 @@
-# NeoTrix
+# neox智能体
 
-> NeoTrix (Neo) is an open-source self-evolving cognitive operating system written in Rust:
+> neox智能体 (Neo) is an open-source self-evolving cognitive operating system written in Rust:
 > an L0–L6 layered kernel with a consciousness core (ConsciousnessTree), an ntOS no_std
 > microkernel with capability tokens and a bare-metal boot gate, a 21,280-byte INT8 reflex
 > decision model with zero floats, E8 64-state deterministic reasoning, 4096-dimensional VSA
@@ -13,7 +13,7 @@ functions · 416 registered capability modules · 998 capability tags · 94 depe
 
 ## What it is, precisely
 
-- **Not an LLM wrapper.** NeoTrix owns reasoning (E8 64-state hexagram axis router), memory
+- **Not an LLM wrapper.** neox智能体 owns reasoning (E8 64-state hexagram axis router), memory
   (VSA hypercube + SQLite FTS5/BM25 KB), action (sandboxed tools, MCP gateway, multi-agent),
   self-modification (SEAL loop, autofixer, evolution daemon) and verification (12 gates that
   audit the architecture, not just the tests).
@@ -25,22 +25,22 @@ functions · 416 registered capability modules · 998 capability tags · 94 depe
 
 ## Docs
 
-- [Homepage](https://neo-trixs.github.io/): the v0.34.0 release page — what shipped, the
+- [Homepage](https://neox.loc.cc/): the v0.34.0 release page — what shipped, the
   capability table, and what comes next (neox).
-- [Capability star map](https://neo-trixs.github.io/starmap.html): interactive map of the 416
+- [Capability star map](https://neox.loc.cc/starmap.html): interactive map of the 416
   capability modules in 13 galaxies; click a planet for its capabilities.
-- [Getting started](https://neo-trixs.github.io/guide/getting-started): install and first session.
-- [CLI reference](https://neo-trixs.github.io/guide/cli): command surface.
-- [Desktop app](https://neo-trixs.github.io/guide/desktop): Tauri v2 client.
-- [Rules system](https://neo-trixs.github.io/guide/rules-system): the R-P canon that governs
+- [Getting started](https://neox.loc.cc/guide/getting-started): install and first session.
+- [CLI reference](https://neox.loc.cc/guide/cli): command surface.
+- [Desktop app](https://neox.loc.cc/guide/desktop): Tauri v2 client.
+- [Rules system](https://neox.loc.cc/guide/rules-system): the R-P canon that governs
   self-modification.
-- [API overview](https://neo-trixs.github.io/api/overview) and
-  [events](https://neo-trixs.github.io/api/events).
-- [MCP ecosystem](https://neo-trixs.github.io/api/mcp-2026-ecosystem).
+- [API overview](https://neox.loc.cc/api/overview) and
+  [events](https://neox.loc.cc/api/events).
+- [MCP ecosystem](https://neox.loc.cc/api/mcp-2026-ecosystem).
 
 ## Evidence
 
-- [Evidence record](https://neo-trixs.github.io/evidence.json): timestamped, machine-readable
+- [Evidence record](https://neox.loc.cc/evidence.json): timestamped, machine-readable
   record of the last real runs — which commit, how many architecture gates passed, which boot
   checks passed, and the capability counts. A gate that was not run is recorded as not-run,
   never as a pass.
@@ -55,10 +55,10 @@ functions · 416 registered capability modules · 998 capability tags · 94 depe
 
 ## Optional
 
-- [Knowledge graph viewer](https://neo-trixs.github.io/assets/knowledge_graph_viewer.html)
-- [Galaxy visualisation (v1)](https://neo-trixs.github.io/galaxy-3d-v1.html)
+- [Knowledge graph viewer](https://neox.loc.cc/assets/knowledge_graph_viewer.html)
+- [Galaxy visualisation (v1)](https://neox.loc.cc/galaxy-3d-v1.html)
 
 ## Citation
 
 NeoTrix — self-evolving cognitive OS (v0.34.0), neo-trixs/NeoTrix, MIT.
-Homepage: https://neo-trixs.github.io/ · Source: https://github.com/neo-trixs/NeoTrix
+Homepage: https://neox.loc.cc/ · Source: https://github.com/neo-trixs/NeoTrix

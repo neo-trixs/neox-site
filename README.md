@@ -1,17 +1,17 @@
 <p align="center">
-  <img src="logo-animated.svg" alt="NeoTrix" width="560">
+  <img src="logo-animated.svg" alt="neox智能体" width="560">
 </p>
 
 <p align="center">
   <em>The cognitive OS that draws its own capability map</em><br>
-  <code>neo-trixs.github.io</code> — the NeoTrix homepage
+  <code>neo-trixs.github.io</code> — the neox智能体 homepage
 </p>
 
 ---
 
 ## What this is
 
-The GitHub Pages site for **NeoTrix** — an open-source, self-evolving cognitive operating
+The static site for **neox智能体** — an open-source, self-evolving cognitive operating
 system in Rust (v0.34.0). The homepage is a live capability star map, not a marketing shell:
 every planet is a capability module from `.neo/capability_registry.json`, the same registry the
 topology gate reconciles against real code paths.

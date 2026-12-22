@@ -1,4 +1,4 @@
-# NeoTrix — self-evolving cognitive OS
+# neox智能体 — self-evolving cognitive OS
 User-agent: *
 Allow: /
 
@@ -20,4 +20,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://neo-trixs.github.io/sitemap.xml
+Sitemap: https://neox.loc.cc/sitemap.xml
