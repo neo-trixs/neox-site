@@ -45,7 +45,7 @@ const landing = readFileSync(REPO + 'index.html', 'utf8');
     const close = (landing.match(new RegExp('</' + tag + '>', 'g')) || []).length;
     assert.strictEqual(open, close, 'landing <' + tag + '> unbalanced: ' + open + '/' + close);
   }
-  for (const anchor of ['release', 'capability', 'next', 'install']) {
+  for (const anchor of ['shape', 'parts', 'reads', 'gates', 'limits', 'contact']) {
     assert.ok(landing.includes('id="' + anchor + '"'), 'landing missing section #' + anchor);
   }
   assert.ok(landing.includes('starmap.html'), 'landing must link the star map');

@@ -51,6 +51,18 @@
     </p>
   </div>
 
+  <section class="exp" id="sample">
+    <h2>样例证据包 · 一条命令产出五份文件</h2>
+    <p class="q">不需要网络、API key 或常驻服务：一条离线 demo 就能生成可校验的证据目录。</p>
+    <dl class="meta">
+      <dt>生成</dt><dd><code>neox demo --headless --out evidence/sample</code></dd>
+      <dt>校验</dt><dd><code>neox evidence --verify evidence/sample</code></dd>
+      <dt>文件</dt><dd><a href="./sample/manifest.json">manifest.json</a> · <a href="./sample/events.jsonl">events.jsonl</a> · <a href="./sample/diff.patch">diff.patch</a> · <a href="./sample/checks.txt">checks.txt</a> · <a href="./sample/README.md">README.md</a></dd>
+    </dl>
+    <p class="result">manifest.json 记录每个文件的 SHA-256；解析器重算后逐项比对，任何字节变化都会让校验失败。</p>
+    <p class="caveat"><b>边界：</b>这是离线演示包，证明的是「证据格式与校验路径可复现」，不代表某个真实会话的完整上下文。</p>
+  </section>
+
   
 <section class="exp" id="e1">
   <h2>实验 1 · 读文件、报事实</h2>

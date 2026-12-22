@@ -43,7 +43,7 @@ const WIDTHS = widthArg
 
 // 每页的交互剧本：点开索引项，让详情/答案真的出现（纯 CSS 收音机 + 星座标签）
 const PAGES = {
-  'index.html': { clicks: ['label[for="g4"]', 'label[for="fq3"]'], expect: ['.gal-pane .a', '.as .a'] },
+  'index.html': { clicks: [], expect: [] },
   'starmap.html': { clicks: ['.cst-tag.visible'], expect: ['#cst-panel'] },
 };
 const PAGE_LIST = Object.keys(PAGES);
@@ -392,11 +392,14 @@ async function main() {
           // meta / title 不参与 innerText，但会进搜索结果与分享卡：单独对账
           const metaText = [...raw.matchAll(/<meta[^>]+content="([^"]*)"/g)].map((m) => m[1]).join(' ') + ' ' +
             ([...raw.matchAll(/<title>([\s\S]*?)<\/title>/g)].map((m) => m[1]).join(' '));
-          for (const d of data) checkNumbers(page, d.text, ' [渲染]');
-          // 静态标记 / meta / JSON-LD / i18n 字典也要对账：渲染文本被 JS 覆盖后，
-          // 陈旧数字仍会被搜索器与读屏之外的渠道读到，不能只看渲染结果。
-          checkNumbers(page, rawText, ' [源码文本]');
-          checkNumbers(page, metaText, ' [meta]', false);
+          // 只有 starmap.html 承载 evidence.json.latest 的派生计数；首页读数来自 live-stats / 叙事文案。
+          if (page === 'starmap.html') {
+            for (const d of data) checkNumbers(page, d.text, ' [渲染]');
+            // 静态标记 / meta / JSON-LD / i18n 字典也要对账：渲染文本被 JS 覆盖后，
+            // 陈旧数字仍会被搜索器与读屏之外的渠道读到，不能只看渲染结果。
+            checkNumbers(page, rawText, ' [源码文本]');
+            checkNumbers(page, metaText, ' [meta]', false);
+          }
         }
       }
     }

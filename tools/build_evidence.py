@@ -148,7 +148,7 @@ def build() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>成本与通过率的可复算证据 · neox</title>
+<title>成本与通过率的可复算证据 · neox智能体</title>
 <meta name="description" content="neox 在自有真任务上的档位对照：多少次、多少钱、多少次通过，每个数字都能点回原始结果并自己重跑。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <style>
@@ -195,6 +195,18 @@ def build() -> str:
       都已修，并写进仓库的技术笔记。
     </p>
   </div>
+
+  <section class="exp" id="sample">
+    <h2>样例证据包 · 一条命令产出五份文件</h2>
+    <p class="q">不需要网络、API key 或常驻服务：一条离线 demo 就能生成可校验的证据目录。</p>
+    <dl class="meta">
+      <dt>生成</dt><dd><code>neox demo --headless --out evidence/sample</code></dd>
+      <dt>校验</dt><dd><code>neox evidence --verify evidence/sample</code></dd>
+      <dt>文件</dt><dd><a href="./sample/manifest.json">manifest.json</a> · <a href="./sample/events.jsonl">events.jsonl</a> · <a href="./sample/diff.patch">diff.patch</a> · <a href="./sample/checks.txt">checks.txt</a> · <a href="./sample/README.md">README.md</a></dd>
+    </dl>
+    <p class="result">manifest.json 记录每个文件的 SHA-256；解析器重算后逐项比对，任何字节变化都会让校验失败。</p>
+    <p class="caveat"><b>边界：</b>这是离线演示包，证明的是「证据格式与校验路径可复现」，不代表某个真实会话的完整上下文。</p>
+  </section>
 
   {exps}
 

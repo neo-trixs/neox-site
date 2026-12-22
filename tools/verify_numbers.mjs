@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { compareNumbers, latestEvidence } from './metrics.mjs';
 import { REPO } from '../tests/lib.mjs';
 
-const PAGES = ['index.html', 'starmap.html'];
+const PAGES = ['starmap.html'];
 const json = process.argv.includes('--json');
 
 const problems = [];

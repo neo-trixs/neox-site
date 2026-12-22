@@ -4,3 +4,4 @@ tests/tmp/
 .probe-shots/
 _probe.html
 _*.tmp.html
+.wrangler/
