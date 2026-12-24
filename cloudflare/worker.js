@@ -2,8 +2,9 @@
 // Routes:
 //   GET  /health                      liveness + db reachability
 //   POST /api/visit                   record a page view, return counters
+//   POST /api/event                   record an allowlisted conversion event
 //   GET  /api/stats                   aggregate counters (public)
-//   POST /api/message                 store a contact message
+//   POST /api/message                 store a contact message (+ optional notifications)
 //   GET  /api/messages                list messages (Authorization: Bearer ADMIN_TOKEN)
 //   DELETE /api/messages/:id          delete one message (admin)
 
@@ -14,6 +15,14 @@ const ALLOWED_ORIGINS = [
   'http://localhost:4173',
   'http://127.0.0.1:4173',
 ];
+
+const ALLOWED_EVENTS = new Set([
+  'cta_click',
+  'copy_command',
+  'outbound_click',
+  'lead_submit',
+  'pricing_view',
+]);
 
 function cors(origin) {
   const allow = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
@@ -41,12 +50,132 @@ async function sha256hex(s) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+function clean(s, n) {
+  if (typeof s !== 'string') return '';
+  // eslint-disable-next-line no-control-regex
+  return s.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, n);
+}
+
 function clamp(s, n) {
-  return typeof s === 'string' ? s.slice(0, n) : '';
+  return clean(s, n);
+}
+
+function pickString(...vals) {
+  for (const v of vals) {
+    if (typeof v === 'string' && v.trim()) return v;
+  }
+  return '';
+}
+
+function extractAttribution(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const u = b.utm && typeof b.utm === 'object' ? b.utm : {};
+  return {
+    source: clean(pickString(u.utm_source, u.source, b.utm_source, b.source), 128),
+    medium: clean(pickString(u.utm_medium, u.medium, b.utm_medium, b.medium), 128),
+    campaign: clean(pickString(u.utm_campaign, u.campaign, b.utm_campaign, b.campaign), 128),
+    content: clean(pickString(u.utm_content, u.content, b.utm_content, b.content), 128),
+    term: clean(pickString(u.utm_term, u.term, b.utm_term, b.term), 128),
+  };
+}
+
+function hostFromReferrer(referer) {
+  if (!referer) return '';
+  try {
+    const raw = /^[a-z][a-z0-9+.-]*:\/\//i.test(referer) ? referer : `https://${referer}`;
+    const host = new URL(raw).hostname.toLowerCase().replace(/^www\./, '');
+    return clean(host, 128);
+  } catch {
+    return '';
+  }
+}
+
+function deriveSource(explicit, referer) {
+  if (explicit) return explicit;
+  return hostFromReferrer(referer) || 'direct';
+}
+
+function eventDetail(detail) {
+  if (typeof detail === 'string') return clean(detail, 500);
+  if (detail == null) return '';
+  try {
+    return clean(JSON.stringify(detail), 500);
+  } catch {
+    return '';
+  }
+}
+
+async function sendNotifications(env, payload) {
+  const tasks = [];
+
+  if (env.NOTIFY_WEBHOOK) {
+    tasks.push(async () => {
+      const r = await fetch(env.NOTIFY_WEBHOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!r.ok) throw new Error(`webhook ${r.status}`);
+      return true;
+    });
+  }
+
+  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+    tasks.push(async () => {
+      const text = [
+        'New message on neox.loc.cc',
+        `id: ${payload.id}`,
+        `from: ${payload.name || '-'} <${payload.email || '-'}>`,
+        `source: ${payload.source || 'direct'} / path: ${payload.path || '-'}`,
+        '',
+        payload.body,
+      ].join('\n');
+      const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text }),
+      });
+      if (!r.ok) throw new Error(`telegram ${r.status}`);
+      return true;
+    });
+  }
+
+  if (env.RESEND_API_KEY && env.NOTIFY_TO && env.NOTIFY_FROM) {
+    tasks.push(async () => {
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        },
+        body: JSON.stringify({
+          from: env.NOTIFY_FROM,
+          to: [env.NOTIFY_TO],
+          subject: `New message on neox.loc.cc (${payload.source || 'direct'})`,
+          text: [
+            `id: ${payload.id}`,
+            `ts: ${payload.ts}`,
+            `name: ${payload.name}`,
+            `email: ${payload.email}`,
+            `path: ${payload.path}`,
+            `source: ${payload.source}`,
+            '',
+            payload.body,
+          ].join('\n'),
+        }),
+      });
+      if (!r.ok) throw new Error(`resend ${r.status}`);
+      return true;
+    });
+  }
+
+  if (!tasks.length) return false;
+  const results = await Promise.allSettled(tasks.map((fn) => fn()));
+  return results.some((r) => r.status === 'fulfilled' && r.value === true);
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const origin = req.headers.get('Origin') || '';
     const p = url.pathname;
@@ -62,16 +191,37 @@ export default {
       if (p === '/api/visit' && req.method === 'POST') {
         const body = await req.json().catch(() => ({}));
         const path = clamp(body.path || url.searchParams.get('path') || '/', 200);
-        const referer = clamp(body.referrer || '', 300);
+        const referer = clamp(pickString(body.referrer, body.ref), 300);
         const ua = clamp(req.headers.get('User-Agent') || '', 200);
         const country = (req.cf && req.cf.country) || null;
-        await env.DB.prepare('INSERT INTO visits (ts, path, referer, country, ua) VALUES (?,?,?,?,?)')
-          .bind(nowIso(), path, referer, country, ua)
+        const attr = extractAttribution(body);
+        const source = deriveSource(attr.source, referer);
+        await env.DB.prepare(
+          'INSERT INTO visits (ts, path, referer, country, ua, source, medium, campaign, content, term) VALUES (?,?,?,?,?,?,?,?,?,?)',
+        )
+          .bind(nowIso(), path, referer, country, ua, source, attr.medium, attr.campaign, attr.content, attr.term)
           .run();
         const today = nowIso().slice(0, 10);
         const t = await env.DB.prepare('SELECT COUNT(*) AS n FROM visits WHERE ts >= ?').bind(`${today} 00:00:00`).first();
         const a = await env.DB.prepare('SELECT COUNT(*) AS n FROM visits').first();
         return json({ ok: true, visits_today: t.n, visits_total: a.n }, 200, origin);
+      }
+
+      if (p === '/api/event' && req.method === 'POST') {
+        const body = await req.json().catch(() => ({}));
+        const event = clean(body.event, 64);
+        if (!ALLOWED_EVENTS.has(event)) return json({ ok: false, error: 'invalid event' }, 400, origin);
+        const path = clamp(body.path || url.searchParams.get('path') || '/', 200);
+        const attr = extractAttribution(body);
+        const source = attr.source || 'direct';
+        const detail = eventDetail(body.detail);
+        const session = clamp(body.session || '', 100);
+        await env.DB.prepare(
+          'INSERT INTO events (ts, event, path, source, medium, campaign, detail, session) VALUES (?,?,?,?,?,?,?,?)',
+        )
+          .bind(nowIso(), event, path, source, attr.medium, attr.campaign, detail, session)
+          .run();
+        return json({ ok: true }, 200, origin);
       }
 
       if (p === '/api/stats' && req.method === 'GET') {
@@ -81,7 +231,35 @@ export default {
         const byPath = await env.DB.prepare('SELECT path, COUNT(*) AS n FROM visits GROUP BY path ORDER BY n DESC LIMIT 10').all();
         const byCountry = await env.DB.prepare("SELECT COALESCE(country,'??') AS country, COUNT(*) AS n FROM visits GROUP BY country ORDER BY n DESC LIMIT 10").all();
         const msg = await env.DB.prepare('SELECT COUNT(*) AS n FROM messages').first();
-        return json({ ok: true, visits: { total: total.n, today: td.n }, messages: msg.n, top_paths: byPath.results, top_countries: byCountry.results }, 200, origin);
+        const srcVisits = await env.DB.prepare(
+          "SELECT COALESCE(NULLIF(source,''),'direct') AS source, COUNT(*) AS n FROM visits GROUP BY COALESCE(NULLIF(source,''),'direct') ORDER BY n DESC LIMIT 20",
+        ).all();
+        const srcLeads = await env.DB.prepare(
+          "SELECT COALESCE(NULLIF(source,''),'direct') AS source, COUNT(*) AS n FROM messages GROUP BY COALESCE(NULLIF(source,''),'direct')",
+        ).all();
+        const evRows = await env.DB.prepare('SELECT event, COUNT(*) AS n FROM events GROUP BY event').all();
+        const leadMap = new Map((srcLeads.results || []).map((r) => [r.source, r.n]));
+        const sources = (srcVisits.results || []).map((r) => ({
+          source: r.source,
+          visits: r.n,
+          leads: leadMap.get(r.source) || 0,
+        }));
+        const events = {};
+        for (const r of evRows.results || []) events[r.event] = r.n;
+        return json(
+          {
+            ok: true,
+            visits: { total: total.n, today: td.n },
+            messages: msg.n,
+            top_paths: byPath.results,
+            top_countries: byCountry.results,
+            sources,
+            events,
+            leads: msg.n,
+          },
+          200,
+          origin,
+        );
       }
 
       if (p === '/api/message' && req.method === 'POST') {
@@ -93,16 +271,45 @@ export default {
         const hourAgo = new Date(Date.now() - 3600e3).toISOString().replace('T', ' ').slice(0, 19);
         const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM messages WHERE ip_hash = ? AND ts >= ?').bind(ipHash, hourAgo).first();
         if (recent.n >= 5) return json({ ok: false, error: 'rate limited, try later' }, 429, origin);
-        const r = await env.DB.prepare('INSERT INTO messages (ts, name, email, body, path, ip_hash) VALUES (?,?,?,?,?,?)')
-          .bind(nowIso(), clamp(body.name || '', 100), clamp(body.email || '', 200), text, clamp(body.path || '', 200), ipHash)
+        const attr = extractAttribution(body);
+        const source = attr.source || 'direct';
+        const ts = nowIso();
+        const name = clamp(body.name || '', 100);
+        const email = clamp(body.email || '', 200);
+        const path = clamp(body.path || '', 200);
+        const r = await env.DB.prepare(
+          'INSERT INTO messages (ts, name, email, body, path, ip_hash, source, medium, campaign) VALUES (?,?,?,?,?,?,?,?,?)',
+        )
+          .bind(ts, name, email, text, path, ipHash, source, attr.medium, attr.campaign)
           .run();
-        return json({ ok: true, id: r.meta.last_row_id }, 201, origin);
+        const id = r.meta.last_row_id;
+        const payload = {
+          type: 'new_message',
+          id,
+          ts,
+          name,
+          email,
+          body: text,
+          source,
+          path,
+        };
+        let notified = false;
+        try {
+          const pNotify = sendNotifications(env, payload);
+          if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(pNotify.catch(() => false));
+          notified = await pNotify;
+        } catch {
+          notified = false;
+        }
+        return json({ ok: true, id, notified }, 201, origin);
       }
 
       if (p === '/api/messages' && req.method === 'GET') {
         const auth = req.headers.get('Authorization') || '';
         if (!env.ADMIN_TOKEN || auth !== `Bearer ${env.ADMIN_TOKEN}`) return json({ ok: false, error: 'unauthorized' }, 401, origin);
-        const rows = await env.DB.prepare('SELECT id, ts, name, email, body, path FROM messages ORDER BY id DESC LIMIT 100').all();
+        const rows = await env.DB.prepare(
+          'SELECT id, ts, name, email, body, path, source, medium, campaign FROM messages ORDER BY id DESC LIMIT 100',
+        ).all();
         return json({ ok: true, messages: rows.results }, 200, origin);
       }
 

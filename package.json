@@ -3,11 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "NeoTrix capability star map — C1-C3 test/bench harness for the galaxy page module",
+  "description": "neox智能体官网（neox.loc.cc）：静态页 + Cloudflare Worker 数据后端 + 回归测试",
   "scripts": {
     "setup": "node tests/setup.mjs",
-    "test": "node tests/setup.mjs && node tests/html-check.mjs && node tools/check_responsive.mjs && node tests/galaxy.test.mjs",
+    "test": "node tests/setup.mjs && node tests/html-check.mjs && node tools/check_responsive.mjs && node tests/galaxy.test.mjs && node --test cloudflare/worker.test.mjs tests/site.test.mjs",
     "test:responsive": "node tools/check_responsive.mjs",
-    "bench": "node tests/setup.mjs && node tests/galaxy.bench.mjs"
+    "test:worker": "node --test cloudflare/worker.test.mjs",
+    "bench": "node tests/setup.mjs && node tests/galaxy.bench.mjs",
+    "test:site": "node --test tests/site.test.mjs"
   }
 }

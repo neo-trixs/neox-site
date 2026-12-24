@@ -124,7 +124,7 @@ def build() -> str:
                     f"{abs(merged['strong_pass'] - merged['cheap_pass'])} 次，成本差 "
                     f"{merged['strong_cost'] / merged['cheap_cost']:.1f}×。"
                     f"样本从 30 加到 100，结论没有翻。") if merged["cheap_cost"] else "",
-            source="e2-multistep-70.json",
+            source="e2b-multistep-70.json",
             command="TAU_ROUNDS=3 python3 docs/strategy/experiments/tau_tasks.py",
             caveat="同一任务有方差（同一题一轮过、一轮不过），所以报的是「通过次数 / 尝试次数」，"
                    "不是一次性比例；n=30 分到每个任务只有 3 次。"),
@@ -148,8 +148,20 @@ def build() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>成本与通过率的可复算证据 · neox智能体</title>
+<title>成本与通过率的可复算证据 · neox智能体 · 门证</title>
 <meta name="description" content="neox 在自有真任务上的档位对照：多少次、多少钱、多少次通过，每个数字都能点回原始结果并自己重跑。">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://neox.loc.cc/evidence/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="neox智能体 · 门证">
+<meta property="og:url" content="https://neox.loc.cc/evidence/">
+<meta property="og:title" content="成本与通过率的可复算证据 · neox智能体 · 门证">
+<meta property="og:description" content="每个数字都能点回原始 JSON 并自己重跑。">
+<meta property="og:image" content="https://neox.loc.cc/github-social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{{"@context":"https://schema.org","@type":"WebPage","name":"成本与通过率的可复算证据","url":"https://neox.loc.cc/evidence/","isPartOf":{{"@id":"https://neox.loc.cc/#website"}},"about":{{"@id":"https://neox.loc.cc/#service"}}}}
+</script>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <style>
   :root {{ --bg:#080808; --panel:#111; --line:#222; --ink:#ececec; --dim:#9a9a9a; --gold:#D6AC58; }}
@@ -211,6 +223,7 @@ def build() -> str:
   {exps}
 
   <footer>
+  <p><a href="../">← neox智能体 · 门证</a> · <a href="../#pricing">价格</a> · <a href="../#contact">联系</a></p>
     <p>口径与自我纠错都写在仓库：<code>docs/strategy/tau-experiment-1-2026-12-19.md</code>、
        <code>docs/strategy/tau-experiment-2-2026-12-19.md</code>（含一次把自己的测量错误当成模型结论的纠正记录）。</p>
     <p>本页不含源码，只含结果与复跑方式。有问题或想复现：<a href="mailto:ruoxigod@icloud.com?subject=neox%20证据页">写信给我</a>。</p>

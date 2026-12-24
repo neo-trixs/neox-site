@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>neox · GateProof — delivery evidence anyone can recompute</title>
+<meta name="description" content="GateProof Paid Audit: in 1 week we audit your delivery gates, deliver the 10 highest-value checks with an evidence pack, and a go / no-go verdict. 100% credited toward implementation.">
+<meta name="theme-color" content="#F7F4FE">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://neox.loc.cc/en/">
+<link rel="alternate" hreflang="zh-CN" href="https://neox.loc.cc/">
+<link rel="alternate" hreflang="en" href="https://neox.loc.cc/en/">
+<link rel="alternate" hreflang="x-default" href="https://neox.loc.cc/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="neox · GateProof">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://neox.loc.cc/en/">
+<meta property="og:title" content="neox · GateProof — delivery evidence anyone can recompute">
+<meta property="og:description" content="1-week paid audit: the 10 highest-value gates, an evidence pack, and a go / no-go verdict. 100% credited toward implementation.">
+<meta property="og:image" content="https://neox.loc.cc/github-social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="neox · GateProof — delivery evidence anyone can recompute">
+<meta name="twitter:description" content="1-week paid audit: the 10 highest-value gates, an evidence pack, and a go / no-go verdict. 100% credited toward implementation.">
+<meta name="twitter:image" content="https://neox.loc.cc/github-social-preview.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/neox/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../icons/neox/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://neox.loc.cc/#org", "name": "NeoMolt · GateProof", "url": "https://neox.loc.cc/en/", "email": "ruoxigod@icloud.com" },
+    { "@type": "WebPage", "@id": "https://neox.loc.cc/en/#page", "url": "https://neox.loc.cc/en/", "name": "neox · GateProof", "inLanguage": "en", "publisher": { "@id": "https://neox.loc.cc/#org" } },
+    {
+      "@type": "Service", "@id": "https://neox.loc.cc/#service", "name": "GateProof Paid Audit",
+      "serviceType": "Recomputable software delivery audit", "provider": { "@id": "https://neox.loc.cc/#org" },
+      "offers": [
+        { "@type": "Offer", "name": "GateProof Paid Audit", "price": "8000", "priceCurrency": "CNY", "url": "https://neox.loc.cc/en/#pricing" },
+        { "@type": "Offer", "name": "GateProof Implementation", "price": "68000", "priceCurrency": "CNY", "url": "https://neox.loc.cc/en/#pricing" },
+        { "@type": "Offer", "name": "Private Deployment", "price": "148000", "priceCurrency": "CNY", "url": "https://neox.loc.cc/en/#pricing" }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Serif+SC:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#F7F4FE; --bg2:#fff; --ink:#241E33; --ink2:#5D5673; --ink3:#8B849E; --purple:#7C6BE8; --purple2:#8E7EF0; --purple3:#D9D2FB; --wash:#F0ECFE; --line:#E7E1F5; --serif:"Noto Serif SC",Georgia,serif; --sans:Inter,system-ui,-apple-system,"PingFang SC",sans-serif; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.7; }
+  a { color:var(--purple); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .wrap { max-width:1060px; margin:0 auto; padding:0 24px; }
+  header { position:sticky; top:0; z-index:10; background:rgba(247,244,254,.86); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+  header .wrap { display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:64px; }
+  .brand { display:inline-flex; align-items:center; min-height:44px; gap:9px; font-weight:600; font-size:15px; color:var(--ink); }
+  .brand svg { width:22px; height:22px; }
+  nav { display:flex; gap:20px; flex-wrap:wrap; font-size:14px; }
+  nav a { color:var(--ink2); display:inline-flex; align-items:center; min-height:44px; }
+  nav a:hover { color:var(--purple); text-decoration:none; }
+  .hero { padding:88px 0 64px; background:radial-gradient(520px 280px at 84% 6%,rgba(201,191,250,.34),transparent 70%); }
+  .eyebrow { display:inline-flex; align-items:center; gap:9px; font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink2); background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:999px; padding:8px 14px; }
+  .eyebrow .dot { width:5px; height:5px; border-radius:50%; background:var(--purple); box-shadow:0 0 0 3px rgba(142,126,240,.22); }
+  h1 { font-family:var(--serif); font-weight:600; font-size:clamp(26px,5.2vw,52px); line-height:1.15; letter-spacing:-.02em; margin:26px 0 20px; max-width:14em; }
+  h1 em { font-style:normal; background:linear-gradient(100deg,var(--purple),var(--purple2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lede { font-size:17px; color:var(--ink2); max-width:38em; margin:0 0 28px; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:11px 20px; border-radius:10px; font-size:14px; font-weight:500; border:1px solid var(--line); background:var(--bg2); color:var(--ink); cursor:pointer; font-family:inherit; }
+  .btn:hover { border-color:var(--purple2); transform:translateY(-1px); text-decoration:none; }
+  .btn.solid { background:linear-gradient(180deg,var(--purple2),var(--purple)); color:#fff; border-color:transparent; box-shadow:0 14px 30px -16px rgba(108,92,224,.8); }
+  .btn.ghost { background:transparent; color:var(--ink2); }
+  .stamp { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.08em; color:var(--ink3); }
+  section { padding:64px 0; }
+  section:nth-of-type(even) { background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(240,236,254,.38)); }
+  .s-head { display:grid; grid-template-columns:auto 1fr; gap:10px 20px; margin-bottom:32px; }
+  .s-num { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--purple); padding-top:8px; white-space:nowrap; }
+  h2 { font-family:var(--serif); font-weight:600; font-size:clamp(24px,3vw,34px); line-height:1.25; margin:0; }
+  .s-sub { grid-column:2; margin:0; color:var(--ink2); font-size:15px; max-width:40em; }
+  .plans { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; align-items:stretch; }
+  .plan { display:flex; flex-direction:column; gap:14px; background:var(--bg2); border:1px solid var(--line); border-radius:16px; padding:24px 22px; box-shadow:0 18px 40px -30px rgba(40,30,90,.35); }
+  .plan.featured { border-color:var(--purple2); background:linear-gradient(180deg,var(--wash),#fff); }
+  .plan .tag { font-family:ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--purple); }
+  .plan h3 { margin:0; font-size:19px; font-weight:600; font-family:var(--serif); }
+  .plan .price { font-family:var(--serif); font-size:30px; line-height:1.1; }
+  .plan .price small { font-family:var(--sans); font-size:12px; color:var(--ink3); font-weight:400; }
+  .plan ul { margin:0; padding-left:18px; font-size:14px; color:var(--ink2); line-height:1.7; flex:1; }
+  .plan li::marker { color:var(--purple2); }
+  .plan .btn { justify-content:center; }
+  .note { font-size:13px; color:var(--ink3); line-height:1.75; margin-top:18px; }
+  .evidence { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .ev { background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .ev b { display:block; font-size:15px; margin-bottom:4px; }
+  .ev span { color:var(--ink2); font-size:14px; }
+  .contact { display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:start; }
+  .points { display:grid; gap:14px; }
+  .point { background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:16px 18px; font-size:14px; color:var(--ink2); }
+  .point b { color:var(--ink); }
+  form { display:grid; gap:12px; }
+  .field input, .field textarea { width:100%; border:1px solid var(--line); border-radius:10px; background:var(--bg2); padding:12px 14px; color:var(--ink); font:inherit; font-size:14px; }
+  .field textarea { resize:vertical; }
+  .field input:focus, .field textarea:focus { outline:none; border-color:var(--purple2); box-shadow:0 0 0 3px rgba(142,126,240,.16); }
+  button[type=submit] { border:none; background:linear-gradient(180deg,var(--purple2),var(--purple)); color:#fff; border-radius:9px; min-height:46px; padding:10px 20px; font:inherit; font-size:14px; font-weight:500; cursor:pointer; box-shadow:0 10px 20px -12px rgba(108,92,224,.8); }
+  button[type=submit]:disabled { opacity:.6; cursor:wait; }
+  footer { border-top:1px solid var(--line); padding:36px 0 56px; color:var(--ink3); font-size:13px; }
+  footer nav { margin-top:14px; font-size:13px; }
+  @media(max-width:880px) { .plans,.evidence,.contact { grid-template-columns:1fr; } .s-head { grid-template-columns:1fr; } .s-sub { grid-column:1; } nav { gap:14px; font-size:13px; } .hero { padding-top:56px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="neox GateProof home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 21.4 12 12 21.4 2.6 12Z" fill="none" stroke="#6C5CE0" stroke-width="1.4"/><path d="M12 7.4 16.6 12 12 16.6 7.4 12Z" fill="#8E7EF0"/></svg>
+      neox · GateProof
+    </a>
+    <nav>
+      <a href="#evidence">Evidence</a>
+      <a href="#pricing">Pricing</a>
+      <a href="../">中文</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>neox · GateProof · delivery evidence</div>
+    <h1>Turn “done” into <em>recomputable proof</em>.</h1>
+    <p class="lede">
+      neox is a local-first agent that verifies its own work; we apply it to your delivery.
+      <b>GateProof Paid Audit</b>: in one week we audit your current flow, deliver the 10 highest-value gates and an evidence pack, and give a <b>go / no-go verdict</b> — printed so a third party can recompute it.
+    </p>
+    <div class="cta">
+      <a class="btn solid" href="#pricing" data-track="cta_click" data-detail="hero-cta">Buy GateProof audit · ¥8,000</a>
+      <a class="btn ghost" href="#contact" data-track="cta_click" data-detail="hero-diagnostic">Book a 15-min diagnostic</a>
+    </div>
+    <p class="stamp" style="margin-top:14px">1 week · verdict first · 100% credited toward implementation · quote valid 14 days</p>
+  </div>
+</section>
+
+<section id="evidence">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="s-num">01 — Evidence</div>
+      <h2>Facts we can show, not promises</h2>
+      <p class="s-sub">Everything below is checked on our own repo and links back to raw JSON on the public evidence page.</p>
+    </div>
+    <div class="evidence">
+      <div class="ev"><b>231 registered fast gates</b><span>194 ran, 0 red, 4 unjudged for missing environment, 33 skipped — in about 4 seconds.</span></div>
+      <div class="ev"><b>47 /api endpoints</b><span>Defined in one router; every claim links back to source paths.</span></div>
+      <div class="ev"><b>287 / 287 tests pass</b><span>Last recorded run of <code>cargo test --locked -p neo-neox-cli</code> (2026-12-21).</span></div>
+      <div class="ev"><b>neox 0.34.0</b><span>Public evidence page: <a href="../evidence/">neox.loc.cc/evidence/</a> (Chinese).</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="s-num">02 — Pricing</div>
+      <h2>Buy the verdict first, then the build</h2>
+      <p class="s-sub">Fixed scope, fixed deliverables. If the verdict says continue, the audit fee is 100% credited toward implementation.</p>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <div class="tag">01 · Validate</div>
+        <h3>GateProof Paid Audit</h3>
+        <div class="price">¥8,000 <small>/ 1 week</small></div>
+        <ul>
+          <li>Audit of your current flow: the 10 highest-value gates, and why</li>
+          <li>Written go / no-go verdict + evidence pack</li>
+          <li>One online readout session</li>
+          <li>100% credited toward implementation</li>
+        </ul>
+        <button type="button" class="btn solid" data-plan="checkup" data-track="cta_click" data-detail="plan-checkup">Choose audit</button>
+      </div>
+      <div class="plan featured">
+        <div class="tag">02 · Most chosen</div>
+        <h3>GateProof Implementation</h3>
+        <div class="price">¥68,000 <small>/ 4–5 weeks</small></div>
+        <ul>
+          <li>20–60 gates that can actually go red</li>
+          <li>Number generators + build provenance</li>
+          <li>Wired into your existing CI and commit chain</li>
+          <li>Team handoff + maintenance manual</li>
+        </ul>
+        <button type="button" class="btn solid" data-plan="landing" data-track="cta_click" data-detail="plan-landing">Choose implementation</button>
+      </div>
+      <div class="plan">
+        <div class="tag">03 · Everything</div>
+        <h3>Private Deployment</h3>
+        <div class="price">¥148,000 <small>/ 6–8 weeks</small></div>
+        <ul>
+          <li>Everything in GateProof Implementation</li>
+          <li>Private deployment on your machines / intranet</li>
+          <li>Operations manual + one remote install</li>
+          <li>30 days of email support</li>
+        </ul>
+        <button type="button" class="btn ghost" data-plan="private" data-track="cta_click" data-detail="plan-private">Choose private deployment</button>
+      </div>
+    </div>
+    <p class="note">
+      Prices in CNY; quote valid 14 days. Payment schedule 40% / 30% / 30% (signing / delivery / close). Contracted by an individual operating as NeoMolt · 门证 (GateProof); payment terms and currency are confirmed in writing before signing.
+      Only GateProof services are currently priced; the neox desktop app has no separate price yet.
+    </p>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="s-num">03 — Contact</div>
+      <h2>Spend 15 minutes describing the problem</h2>
+      <p class="s-sub">Leave your scenario and email; we reply within one business day. Or email <a href="mailto:ruoxigod@icloud.com">ruoxigod@icloud.com</a> directly.</p>
+    </div>
+    <div class="contact">
+      <div class="points">
+        <div class="point"><b>Want a quote.</b> Tell us the scenario, team size, and how you sign off today; the reply links to recomputable evidence, not a PDF promise.</div>
+        <div class="point"><b>Want to test first.</b> Ask to verify one gate; we send the command and expected output for you to run yourself.</div>
+        <div class="point"><b>Prefer email.</b> <a href="mailto:ruoxigod@icloud.com">ruoxigod@icloud.com</a> — pricing, sample pack, or a single question.</div>
+      </div>
+      <form id="msg-form">
+        <input type="hidden" name="plan" id="form-plan" value="">
+        <div id="chosen-plan" class="stamp" hidden style="margin:0;color:var(--purple)"></div>
+        <div class="field"><input name="name" placeholder="Name (optional)" autocomplete="name"></div>
+        <div class="field"><input name="email" type="email" required placeholder="Email (required, for our reply)" autocomplete="email"></div>
+        <div class="field"><textarea name="body" required rows="6" placeholder="Your scenario / what you want verified (e.g. 50-person team, manual release checks today)"></textarea></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button type="submit">Send · reply in 1 business day</button>
+          <span id="msg-status" class="stamp" role="status" aria-live="polite"></span>
+        </div>
+        <p class="note" style="margin:0">Messages land in our own database, no third-party form service. Email is used only to reply; no follow-up sequences, no resale.</p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="stamp">neox · GateProof · verdict before promise</div>
+    <div class="stamp" id="live-stats" hidden>Visits: today <b id="ls-today">-</b> · total <b id="ls-total">-</b> <span style="opacity:.65">· recorded by Cloudflare Workers + D1</span></div>
+    <nav aria-label="Footer">
+      <a href="../">中文首页</a>
+      <a href="../evidence/">Evidence</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#contact">Contact</a>
+      <a href="mailto:ruoxigod@icloud.com">Email</a>
+    </nav>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

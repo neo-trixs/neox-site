@@ -378,6 +378,10 @@ footer{padding:40px 24px 96px;border-top:1px solid var(--line3)}
   .cap-card header span,.cap-card p,.cap-tags{grid-column:1}
   .chain-item{grid-template-columns:36px minmax(0,1fr);column-gap:12px}
 }
+@media(max-width:760px){
+  /* 窄屏上下排布：压缩 hero 上下留白，让星云簇在首屏多露出一截 */
+  .hero-sec{min-height:0;padding-top:72px;padding-bottom:16px}
+}
 @media(max-width:560px){
   /* 首屏 h1 已经写着 NEO TRIX：窄屏收起导航里的重复品牌，把宽度让给五个链接 */
   .nav .logo{display:none}

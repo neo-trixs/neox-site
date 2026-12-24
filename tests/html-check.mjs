@@ -45,12 +45,16 @@ const landing = readFileSync(REPO + 'index.html', 'utf8');
     const close = (landing.match(new RegExp('</' + tag + '>', 'g')) || []).length;
     assert.strictEqual(open, close, 'landing <' + tag + '> unbalanced: ' + open + '/' + close);
   }
-  for (const anchor of ['shape', 'parts', 'reads', 'gates', 'limits', 'contact']) {
+  for (const anchor of ['shape', 'parts', 'reads', 'gates', 'pricing', 'limits', 'contact']) {
     assert.ok(landing.includes('id="' + anchor + '"'), 'landing missing section #' + anchor);
   }
-  assert.ok(landing.includes('starmap.html'), 'landing must link the star map');
+  assert.ok(landing.includes('application/ld+json'), 'landing must carry JSON-LD');
+  assert.ok(landing.includes('github-social-preview.png'), 'landing must use the 1200x630 social preview');
+  assert.ok(landing.includes('/evidence/'), 'landing must link the evidence page');
+  assert.ok(landing.includes('mailto:'), 'landing must expose a reachable email');
+  assert.ok(!landing.includes('starmap.html'), 'star map is archived, not a landing entry');
   assert.ok(!landing.includes('const GALAXY'), 'star map data belongs in starmap.html, not the landing');
-  console.log('  PASS landing page (ids unique, tags balanced, sections + starmap link present)');
+  console.log('  PASS landing page (ids unique, tags balanced, sections + pricing + JSON-LD present)');
 }
 
 console.log('\nhtml-check.mjs: static gates passed');

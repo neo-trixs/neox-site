@@ -1,64 +1,37 @@
-# neox智能体
+# neox智能体 · 门证
 
-> neox智能体 (Neo) is an open-source self-evolving cognitive operating system written in Rust:
-> an L0–L6 layered kernel with a consciousness core (ConsciousnessTree), an ntOS no_std
-> microkernel with capability tokens and a bare-metal boot gate, a 21,280-byte INT8 reflex
-> decision model with zero floats, E8 64-state deterministic reasoning, 4096-dimensional VSA
-> hypercube memory, the SEAL self-evolution loop, and 12 architecture gates. Zero unsafe code
-> in the core. Version 0.34.0 — MIT licensed.
+> 给软件交付做「可复算体检」的独立顾问业务：1 周交付结论与证据清单，先给 go / no-go 结论，费用 100% 抵扣后续落地。工具链名 neox智能体，业务名 NeoMolt · 门证。
 
-Current state (2026-12): 33 crates · 3,697 Rust files · ~1.51M lines of Rust · 24,385 test
-functions · 416 registered capability modules · 998 capability tags · 94 dependency links ·
-881k-node SQLite knowledge base · desktop app on Tauri v2 · CLI with 32 `nt-*` binaries.
+Canonical: https://neox.loc.cc/
+English: https://neox.loc.cc/en/
+Evidence: https://neox.loc.cc/evidence/
+Contact: ruoxigod@icloud.com
 
-## What it is, precisely
+## 卖什么（三档，固定范围与交付物；报价 14 天有效）
 
-- **Not an LLM wrapper.** neox智能体 owns reasoning (E8 64-state hexagram axis router), memory
-  (VSA hypercube + SQLite FTS5/BM25 KB), action (sandboxed tools, MCP gateway, multi-agent),
-  self-modification (SEAL loop, autofixer, evolution daemon) and verification (12 gates that
-  audit the architecture, not just the tests).
-- **A capability graph, not a feature list.** Every capability is a registry node reconciled
-  against real code paths by the topology gate; the star map on the homepage renders exactly
-  that registry.
-- **Bare metal to desktop.** The same capability spine drives a no_std x86_64 microkernel
-  (ntOS: NeoKernel, capability tokens, NFI v1 ABI), a CLI, and a Tauri desktop app.
+1. 门证付费体检 — ¥8,000 / 1 周
+   - 现状审计：找出最值钱的 10 条交付判据，以及为什么
+   - 书面 go / no-go 结论 + 证据清单；1 次线上解读会
+   - 100% 抵扣后续落地
+2. 门证落地（推荐） — ¥68,000 / 4–5 周
+   - 20–60 道可区分过 / 不过的门；数字产生器 + 交付物溯源；接进现有 CI
+   - 1 次团队交接与维护手册
+3. 门证私有部署 — ¥148,000 / 6–8 周
+   - 落地全部内容 + 私有化部署 + 运维手册 + 1 次远程安装 + 30 天邮件支持
 
-## Docs
+付款节奏 40% / 30% / 30%（签约 / 交付 / 结项）。签约主体为自然人，NeoMolt · 门证为业务名。
 
-- [Homepage](https://neox.loc.cc/): the v0.34.0 release page — what shipped, the
-  capability table, and what comes next (neox).
-- [Capability star map](https://neox.loc.cc/starmap.html): interactive map of the 416
-  capability modules in 13 galaxies; click a planet for its capabilities.
-- [Getting started](https://neox.loc.cc/guide/getting-started): install and first session.
-- [CLI reference](https://neox.loc.cc/guide/cli): command surface.
-- [Desktop app](https://neox.loc.cc/guide/desktop): Tauri v2 client.
-- [Rules system](https://neox.loc.cc/guide/rules-system): the R-P canon that governs
-  self-modification.
-- [API overview](https://neox.loc.cc/api/overview) and
-  [events](https://neox.loc.cc/api/events).
-- [MCP ecosystem](https://neox.loc.cc/api/mcp-2026-ecosystem).
+## 可复算的现状事实（2026-12-24，Neo 主仓）
 
-## Evidence
+- 版本：neox 0.34.0
+- 快速门：`make -s gates-fast` → 名录 231 道，实跑 194 道全绿（红 0），4 道缺环境未判定，33 道登记跳过；约 4 秒
+- /api 端点：47 条，位于 crates/neo-neox-cli/src/serve_opencode.rs
+- 测试：`cargo test --locked -p neo-neox-cli` → 最近记录 287 通过 / 287（2026-12-21）
+- 证据页：https://neox.loc.cc/evidence/ （每个数字可点回 data/experiments/*.json）
 
-- [Evidence record](https://neox.loc.cc/evidence.json): timestamped, machine-readable
-  record of the last real runs — which commit, how many architecture gates passed, which boot
-  checks passed, and the capability counts. A gate that was not run is recorded as not-run,
-  never as a pass.
+## 边界（没做到的，先写清楚）
 
-## Source
-
-- [Repository](https://github.com/neo-trixs/NeoTrix): Rust workspace, 33 crates.
-- [Design docs](https://github.com/neo-trixs/NeoTrix/tree/main/docs): architecture, standards,
-  absorption records.
-- [llms.txt in the repo](https://github.com/neo-trixs/NeoTrix/blob/main/llms.txt): the
-  agent-facing entry point to the codebase (pointer discipline, one source of truth).
-
-## Optional
-
-- [Knowledge graph viewer](https://neox.loc.cc/assets/knowledge_graph_viewer.html)
-- [Galaxy visualisation (v1)](https://neox.loc.cc/galaxy-3d-v1.html)
-
-## Citation
-
-NeoTrix — self-evolving cognitive OS (v0.34.0), neo-trixs/NeoTrix, MIT.
-Homepage: https://neox.loc.cc/ · Source: https://github.com/neo-trixs/NeoTrix
+- 窗口内点击发消息：/api 真对话已验通，点击发送尚待人工确认
+- 签名发行包：尚未发布，目前仅本机构建
+- 源码：公开仓库只有文档与证据，源码未随发行包发布
+- neox 桌面端尚未单独定价；当前在售的是门证服务
