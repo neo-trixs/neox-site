@@ -23,6 +23,13 @@ function makeDB(handler = () => undefined) {
     if (/SELECT 1 AS ok/.test(sql)) return { ok: 1 };
     if (/SELECT COUNT\(\*\) AS n FROM visits WHERE ts >= \?/.test(sql)) return { n: 3 };
     if (/SELECT COUNT\(\*\) AS n FROM visits$/.test(sql)) return { n: 42 };
+    if (/SELECT COUNT\(\*\) AS n FROM feedback WHERE ip_hash = \?/.test(sql)) return { n: 0 };
+    if (/SELECT COUNT\(\*\) AS total, COALESCE\(SUM\(helpful\)/.test(sql)) return { total: 3, helpful: 2, not_helpful: 1 };
+    if (/SELECT kind, COUNT\(\*\) AS n FROM feedback GROUP BY kind/.test(sql)) return { results: [{ kind: 'unclear', n: 2 }, { kind: 'bug', n: 1 }] };
+    if (/INSERT INTO feedback/.test(sql)) return { meta: { last_row_id: 9 } };
+    if (/FROM feedback ORDER BY id DESC/.test(sql)) {
+      return { results: [{ id: 9, ts: '2026-01-01 00:00:00', helpful: 0, kind: 'unclear', body: 'pricing was buried', email: '', path: '/', source: 'github', medium: 'social', campaign: 'launch' }] };
+    }
     if (/SELECT COUNT\(\*\) AS n FROM messages WHERE ip_hash = \?/.test(sql)) return { n: 0 };
     if (/SELECT COUNT\(\*\) AS n FROM messages$/.test(sql)) return { n: 1 };
     if (/INSERT INTO messages/.test(sql)) return { meta: { last_row_id: 7 } };
@@ -401,4 +408,110 @@ test('Unknown route returns 404', async () => {
   assert.equal(res.status, 404);
   const body = await res.json();
   assert.equal(body.ok, false);
+});
+
+
+test('POST /api/feedback validates and stores one-tap helpfulness', async () => {
+  const db = makeDB();
+  const bad = await worker.fetch(post('/api/feedback', { helpful: 'yes' }), { DB: db }, makeCtx());
+  assert.equal(bad.status, 400);
+
+  const short = await worker.fetch(post('/api/feedback', { helpful: false, body: 'x' }), { DB: db }, makeCtx());
+  assert.equal(short.status, 400);
+
+  const ok = await worker.fetch(
+    post('/api/feedback', { helpful: true, kind: 'missing', path: '/#pricing', utm_source: 'hn', utm_medium: 'social' }),
+    { DB: db },
+    makeCtx(),
+  );
+  assert.equal(ok.status, 201);
+  const body = await ok.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.id, 9);
+  const ins = db.calls.find((c) => /INSERT INTO feedback/.test(c.sql));
+  assert.ok(ins);
+  assert.deepEqual(ins.params.slice(1, 4), [1, 'missing', '']);
+  assert.equal(ins.params[5], '/#pricing');
+  assert.equal(ins.params[6], '19e36255972107d4');
+  assert.equal(ins.params[7], 'hn');
+  assert.equal(ins.params[8], 'social');
+});
+
+test('POST /api/feedback stores optional detail and notifies', async () => {
+  const db = makeDB();
+  const origFetch = globalThis.fetch;
+  const urls = [];
+  globalThis.fetch = async (url, init) => {
+    urls.push(url);
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  try {
+    const res = await worker.fetch(
+      post('/api/feedback', { helpful: false, kind: 'unclear', body: '  what does this cost?  ', email: 'buyer@example.com' }),
+      {
+        DB: db,
+        TELEGRAM_BOT_TOKEN: 'test-tg-token',
+        TELEGRAM_CHAT_ID: '42',
+        RESEND_API_KEY: 're_test',
+        NOTIFY_TO: 'owner@example.com',
+        NOTIFY_FROM: 'site@example.com',
+      },
+      makeCtx(),
+    );
+    assert.equal(res.status, 201);
+    const body = await res.json();
+    assert.equal(body.notified, true);
+    const ins = db.calls.find((c) => /INSERT INTO feedback/.test(c.sql));
+    assert.deepEqual(ins.params.slice(1, 5), [0, 'unclear', 'what does this cost?', 'buyer@example.com']);
+    assert.ok(urls.some((u) => /api.telegram.org/.test(u)));
+    assert.ok(urls.some((u) => /api.resend.com/.test(u)));
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
+
+test('POST /api/feedback enforces rate limit at 20 per hour', async () => {
+  const db = makeDB((sql) => {
+    if (/SELECT COUNT\(\*\) AS n FROM feedback WHERE ip_hash/.test(sql)) return { n: 20 };
+  });
+  const res = await worker.fetch(post('/api/feedback', { helpful: true }), { DB: db }, makeCtx());
+  assert.equal(res.status, 429);
+});
+
+test('Admin GET and DELETE /api/feedback require token', async () => {
+  const db = makeDB();
+  const env = { DB: db, ADMIN_TOKEN: 'secret' };
+  const unauth = await worker.fetch(new Request('https://x.test/api/feedback'), env, makeCtx());
+  assert.equal(unauth.status, 401);
+
+  const list = await worker.fetch(
+    new Request('https://x.test/api/feedback', { headers: { Authorization: 'Bearer secret', Origin: ORIGIN } }),
+    env,
+    makeCtx(),
+  );
+  assert.equal(list.status, 200);
+  const body = await list.json();
+  assert.equal(body.feedback[0].kind, 'unclear');
+
+  const delUnauth = await worker.fetch(new Request('https://x.test/api/feedback/9', { method: 'DELETE' }), env, makeCtx());
+  assert.equal(delUnauth.status, 401);
+  const del = await worker.fetch(
+    new Request('https://x.test/api/feedback/9', { method: 'DELETE', headers: { Authorization: 'Bearer secret', Origin: ORIGIN } }),
+    env,
+    makeCtx(),
+  );
+  assert.equal(del.status, 200);
+  const delCall = db.calls.find((c) => /DELETE FROM feedback WHERE id = \?/.test(c.sql));
+  assert.deepEqual(delCall.params, [9]);
+});
+
+test('GET /api/stats reports feedback aggregates', async () => {
+  const db = makeDB();
+  const res = await worker.fetch(new Request('https://x.test/api/stats', { headers: { Origin: ORIGIN } }), { DB: db }, makeCtx());
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.feedback.total, 3);
+  assert.equal(body.feedback.helpful, 2);
+  assert.equal(body.feedback.helpful_rate, 66.7);
+  assert.deepEqual(body.feedback.by_kind, { unclear: 2, bug: 1 });
 });

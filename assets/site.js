@@ -14,7 +14,12 @@
     chosenSuffix: ' (attached automatically)',
     emailErr: 'Network error: ',
     emailTail: '; or email ',
-    plans: { checkup: 'GateProof Audit · ¥8,000', landing: 'GateProof Landing · ¥68,000', private: 'Private Deployment · ¥148,000' }
+    plans: { checkup: 'GateProof Audit · ¥8,000', landing: 'GateProof Landing · ¥68,000', private: 'Private Deployment · ¥148,000' },
+    fbSending: 'Sending…',
+    fbThanks: 'Thank you — recorded.',
+    fbShort: 'Tell us what was missing (at least 2 characters).',
+    fbSent: 'Received. Thank you — we read every note.',
+    fbErr: 'Failed: '
   } : {
     sent: '已收到，1 个工作日内回复。',
     sending: '发送中…',
@@ -27,7 +32,12 @@
     chosenSuffix: '（提交时自动附上）',
     emailErr: '网络错误：',
     emailTail: '；也可以直接写信到 ',
-    plans: { checkup: '门证付费体检 · ¥8,000', landing: '门证落地 · ¥68,000', private: '门证私有部署 · ¥148,000' }
+    plans: { checkup: '门证付费体检 · ¥8,000', landing: '门证落地 · ¥68,000', private: '门证私有部署 · ¥148,000' },
+    fbSending: '发送中…',
+    fbThanks: '谢谢，已记下。',
+    fbShort: '说说哪里没讲清（至少 2 个字）。',
+    fbSent: '已收到，谢谢——每条都会看。',
+    fbErr: '失败：'
   };
   const ATTR_KEY = 'neox_attr_v1';
   const call = async (path, init, timeoutMs = 9000) => {
@@ -186,4 +196,73 @@
       st.textContent = TXT.emailErr + (e && e.message ? e.message : TXT.retry) + TXT.emailTail + 'ruoxigod@icloud.com';
     } finally { if (btn) btn.disabled = false; }
   });
+
+  // 页面反馈：一键 helpful；negative 再展开文字框，不强制留邮箱。
+  const fbRoot = document.querySelector('[data-fb-root]');
+  if (fbRoot) {
+    const actions = fbRoot.querySelector('.fb-actions');
+    const fbForm = document.getElementById('fb-form');
+    const fbStatus = document.getElementById('fb-status');
+    const fbBody = document.getElementById('fb-body');
+    const postFb = (payload) => call('/api/feedback', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        ...payload,
+        path: location.pathname,
+        referrer: document.referrer || attribution.referrer || '',
+        utm: { source: attribution.source, medium: attribution.medium, campaign: attribution.campaign, content: attribution.content, term: attribution.term }
+      })
+    }, 10000);
+    fbRoot.querySelectorAll('[data-fb]').forEach(btn => btn.addEventListener('click', async () => {
+      if (fbRoot.dataset.sent) return;
+      const helpful = btn.getAttribute('data-fb') === 'yes';
+      if (!helpful) {
+        actions.hidden = true;
+        fbForm.hidden = false;
+        fbStatus.textContent = '';
+        if (fbBody) fbBody.focus({ preventScroll: true });
+        return;
+      }
+      actions.hidden = true;
+      fbStatus.textContent = TXT.fbSending;
+      try {
+        const d = await postFb({ helpful: true, kind: 'other', body: '' });
+        if (d && d.ok) {
+          fbRoot.dataset.sent = '1';
+          fbStatus.textContent = TXT.fbThanks;
+        } else {
+          actions.hidden = false;
+          fbStatus.textContent = TXT.fbErr + ((d && d.error) || TXT.retry);
+        }
+      } catch (e) {
+        actions.hidden = false;
+        fbStatus.textContent = TXT.fbErr + ((e && e.message) || TXT.retry);
+      }
+    }));
+    if (fbForm) fbForm.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(fbForm);
+      const text = (fd.get('body') || '').trim();
+      if (text.length < 2) { fbStatus.textContent = TXT.fbShort; return; }
+      const submitBtn = fbForm.querySelector('button[type=submit]');
+      if (submitBtn) submitBtn.disabled = true;
+      fbStatus.textContent = TXT.fbSending;
+      try {
+        const d = await postFb({ helpful: false, kind: 'unclear', body: text, email: (fd.get('email') || '').trim() });
+        if (d && d.ok) {
+          fbRoot.dataset.sent = '1';
+          fbForm.hidden = true;
+          fbForm.reset();
+          fbStatus.textContent = TXT.fbSent;
+        } else {
+          fbStatus.textContent = TXT.fbErr + ((d && d.error) || TXT.retry);
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      } catch (e) {
+        fbStatus.textContent = TXT.fbErr + ((e && e.message) || TXT.retry);
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  }
 })();

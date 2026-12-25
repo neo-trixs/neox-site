@@ -7,6 +7,9 @@
 //   POST /api/message                 store a contact message (+ optional notifications)
 //   GET  /api/messages                list messages (Authorization: Bearer ADMIN_TOKEN)
 //   DELETE /api/messages/:id          delete one message (admin)
+//   POST /api/feedback                store one-tap helpfulness + optional text
+//   GET  /api/feedback                list feedback (Authorization: Bearer ADMIN_TOKEN)
+//   DELETE /api/feedback/:id          delete one feedback entry (admin)
 
 const ALLOWED_ORIGINS = [
   'https://neox.loc.cc',
@@ -23,6 +26,7 @@ const ALLOWED_EVENTS = new Set([
   'lead_submit',
   'pricing_view',
 ]);
+const FEEDBACK_KINDS = new Set(['unclear', 'missing', 'bug', 'pricing', 'other']);
 
 function cors(origin) {
   const allow = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
@@ -120,20 +124,35 @@ async function sendNotifications(env, payload) {
     });
   }
 
-  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
-    tasks.push(async () => {
-      const text = [
+  const isFeedback = payload.type === 'new_feedback';
+  const title = isFeedback
+    ? `New feedback on neox.loc.cc (${payload.helpful ? 'helpful' : 'not helpful'})`
+    : 'New message on neox.loc.cc';
+  const lines = isFeedback
+    ? [
+        'New feedback on neox.loc.cc',
+        `id: ${payload.id}`,
+        `helpful: ${payload.helpful ? 'yes' : 'no'} / kind: ${payload.kind || '-'}`,
+        `email: ${payload.email || '-'}`,
+        `source: ${payload.source || 'direct'} / path: ${payload.path || '-'}`,
+        '',
+        payload.body || '(no text)',
+      ]
+    : [
         'New message on neox.loc.cc',
         `id: ${payload.id}`,
         `from: ${payload.name || '-'} <${payload.email || '-'}>`,
         `source: ${payload.source || 'direct'} / path: ${payload.path || '-'}`,
         '',
         payload.body,
-      ].join('\n');
+      ];
+
+  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+    tasks.push(async () => {
       const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text }),
+        body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: lines.join('\n') }),
       });
       if (!r.ok) throw new Error(`telegram ${r.status}`);
       return true;
@@ -142,6 +161,28 @@ async function sendNotifications(env, payload) {
 
   if (env.RESEND_API_KEY && env.NOTIFY_TO && env.NOTIFY_FROM) {
     tasks.push(async () => {
+      const emailLines = isFeedback
+        ? [
+            `id: ${payload.id}`,
+            `ts: ${payload.ts}`,
+            `helpful: ${payload.helpful ? 'yes' : 'no'}`,
+            `kind: ${payload.kind || '-'}`,
+            `email: ${payload.email || '-'}`,
+            `path: ${payload.path || '-'}`,
+            `source: ${payload.source || '-'}`,
+            '',
+            payload.body || '(no text)',
+          ]
+        : [
+            `id: ${payload.id}`,
+            `ts: ${payload.ts}`,
+            `name: ${payload.name}`,
+            `email: ${payload.email}`,
+            `path: ${payload.path}`,
+            `source: ${payload.source}`,
+            '',
+            payload.body,
+          ];
       const r = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -151,17 +192,8 @@ async function sendNotifications(env, payload) {
         body: JSON.stringify({
           from: env.NOTIFY_FROM,
           to: [env.NOTIFY_TO],
-          subject: `New message on neox.loc.cc (${payload.source || 'direct'})`,
-          text: [
-            `id: ${payload.id}`,
-            `ts: ${payload.ts}`,
-            `name: ${payload.name}`,
-            `email: ${payload.email}`,
-            `path: ${payload.path}`,
-            `source: ${payload.source}`,
-            '',
-            payload.body,
-          ].join('\n'),
+          subject: `${title} (${payload.source || 'direct'})`,
+          text: emailLines.join('\n'),
         }),
       });
       if (!r.ok) throw new Error(`resend ${r.status}`);
@@ -246,6 +278,21 @@ export default {
         }));
         const events = {};
         for (const r of evRows.results || []) events[r.event] = r.n;
+        const fb = await env.DB.prepare(
+          'SELECT COUNT(*) AS total, COALESCE(SUM(helpful),0) AS helpful, COALESCE(SUM(CASE WHEN helpful=0 THEN 1 ELSE 0 END),0) AS not_helpful FROM feedback',
+        ).first();
+        const fbKinds = await env.DB.prepare('SELECT kind, COUNT(*) AS n FROM feedback GROUP BY kind ORDER BY n DESC').all();
+        const byKind = {};
+        for (const r of fbKinds.results || []) byKind[r.kind || 'other'] = r.n;
+        const fbTotal = Number(fb.total || 0);
+        const fbHelpful = Number(fb.helpful || 0);
+        const feedback = {
+          total: fbTotal,
+          helpful: fbHelpful,
+          not_helpful: Number(fb.not_helpful || 0),
+          helpful_rate: fbTotal ? Math.round((fbHelpful * 1000) / fbTotal) / 10 : null,
+          by_kind: byKind,
+        };
         return json(
           {
             ok: true,
@@ -256,6 +303,7 @@ export default {
             sources,
             events,
             leads: msg.n,
+            feedback,
           },
           200,
           origin,
@@ -318,6 +366,69 @@ export default {
         const auth = req.headers.get('Authorization') || '';
         if (!env.ADMIN_TOKEN || auth !== `Bearer ${env.ADMIN_TOKEN}`) return json({ ok: false, error: 'unauthorized' }, 401, origin);
         await env.DB.prepare('DELETE FROM messages WHERE id = ?').bind(Number(mDel[1])).run();
+        return json({ ok: true }, 200, origin);
+      }
+
+      if (p === '/api/feedback' && req.method === 'POST') {
+        const body = await req.json().catch(() => ({}));
+        if (typeof body.helpful !== 'boolean') return json({ ok: false, error: 'helpful must be boolean' }, 400, origin);
+        const helpful = body.helpful;
+        const rawKind = clean(body.kind || '', 32);
+        const kind = FEEDBACK_KINDS.has(rawKind) ? rawKind : (helpful ? 'other' : 'unclear');
+        const text = clamp((body.body || '').trim(), 1000);
+        if (!helpful && text.length < 2) return json({ ok: false, error: 'tell us what was missing' }, 400, origin);
+        const ip = req.headers.get('CF-Connecting-IP') || '0.0.0.0';
+        const ipHash = (await sha256hex(ip)).slice(0, 16);
+        const hourAgo = new Date(Date.now() - 3600e3).toISOString().replace('T', ' ').slice(0, 19);
+        const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM feedback WHERE ip_hash = ? AND ts >= ?').bind(ipHash, hourAgo).first();
+        if (recent.n >= 20) return json({ ok: false, error: 'rate limited, try later' }, 429, origin);
+        const attr = extractAttribution(body);
+        const source = attr.source || 'direct';
+        const ts = nowIso();
+        const email = clamp(body.email || '', 200);
+        const path = clamp(body.path || '', 200);
+        const r = await env.DB.prepare(
+          'INSERT INTO feedback (ts, helpful, kind, body, email, path, ip_hash, source, medium, campaign) VALUES (?,?,?,?,?,?,?,?,?,?)',
+        )
+          .bind(ts, helpful ? 1 : 0, kind, text, email, path, ipHash, source, attr.medium, attr.campaign)
+          .run();
+        const id = r.meta.last_row_id;
+        const payload = {
+          type: 'new_feedback',
+          id,
+          ts,
+          helpful,
+          kind,
+          body: text,
+          email,
+          path,
+          source,
+        };
+        let notified = false;
+        try {
+          const pNotify = sendNotifications(env, payload);
+          if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(pNotify.catch(() => false));
+          notified = await pNotify;
+        } catch {
+          notified = false;
+        }
+        return json({ ok: true, id, notified }, 201, origin);
+      }
+
+      if (p === '/api/feedback' && req.method === 'GET') {
+        const auth = req.headers.get('Authorization') || '';
+        if (!env.ADMIN_TOKEN || auth !== `Bearer ${env.ADMIN_TOKEN}`) return json({ ok: false, error: 'unauthorized' }, 401, origin);
+        const rows = await env.DB.prepare(
+          'SELECT id, ts, helpful, kind, body, email, path, source, medium, campaign FROM feedback ORDER BY id DESC LIMIT 200',
+        ).all();
+        return json({ ok: true, feedback: rows.results }, 200, origin);
+      }
+
+      const fDel = p.match(/^\/api\/feedback\/(\d+)$/);
+      if (fDel && req.method === 'DELETE') {
+        const auth = req.headers.get('Authorization') || '';
+        if (!env.ADMIN_TOKEN || auth !== `Bearer ${env.ADMIN_TOKEN}`) return json({ ok: false, error: 'unauthorized' }, 401, origin);
+        await env.DB.prepare('DELETE FROM feedback WHERE id = ?').bind(Number(fDel[1])).run();
         return json({ ok: true }, 200, origin);
       }
 

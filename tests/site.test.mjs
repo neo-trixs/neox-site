@@ -116,6 +116,14 @@ test('中文首页：归因、实时读数、方案带入、事件、表单、�
   await page.evaluate(`document.getElementById('pricing').scrollIntoView()`);
   assert.ok(await waitFor(page, `sessionStorage.getItem('neox_pricing_seen') === '1'`));
   assert.ok(requests.some((r) => r.path === '/api/event' && r.body.event === 'pricing_view'));
+
+  // 一键反馈：yes 直接上报，带 UTM 和当前路径
+  await page.evaluate(`document.querySelector('[data-fb="yes"]').click()`);
+  assert.ok(await waitFor(page, `document.getElementById('fb-status').textContent.includes('已记下')`));
+  const fbZh = requests.find((r) => r.path === '/api/feedback');
+  assert.equal(fbZh.body.helpful, true);
+  assert.equal(fbZh.body.path, '/__t_zh.html');
+  assert.equal(fbZh.body.utm.source, 'hn');
 });
 
 test('英中双语结构：根站与证据页为英文，中文页保留在 /zh/', () => {
@@ -199,4 +207,28 @@ test('英文页：英文文案、方案带入与提交', { timeout: 40000 }, asy
   assert.equal(msg.body.plan, 'landing');
   assert.equal(msg.body.utm.source, 'x');
   assert.equal(msg.body.email, 'en@example.com');
+});
+
+
+test('英文页反馈：yes 一键，no 展开文字框并提交', { timeout: 40000 }, async (t) => {
+  if (!browser) return t.skip('no Chrome/Chromium');
+  requests = [];
+  const page = browser.page;
+  await page.goto(`${srv.url}/__t_en.html?utm_source=feedback-test`);
+  await wait(300);
+
+  assert.equal(await ev(page, `document.getElementById('fb-form').hidden`), true);
+  await page.evaluate(`document.querySelector('[data-fb="no"]').click()`);
+  assert.equal(await ev(page, `document.getElementById('fb-form').hidden`), false);
+  assert.equal(await ev(page, `document.activeElement.id`), 'fb-body');
+  await page.evaluate(`(() => { const f = document.getElementById('fb-form'); f.elements.body.value = 'pricing was hard to find'; f.elements.email.value = 'buyer@example.com'; f.requestSubmit(); })()`);
+  assert.ok(await waitFor(page, `document.getElementById('fb-status').textContent.includes('Received')`));
+  const fb = requests.find((r) => r.path === '/api/feedback');
+  assert.ok(fb);
+  assert.equal(fb.body.helpful, false);
+  assert.equal(fb.body.body, 'pricing was hard to find');
+  assert.equal(fb.body.email, 'buyer@example.com');
+  assert.equal(fb.body.path, '/__t_en.html');
+  assert.equal(fb.body.utm.source, 'feedback-test');
+  assert.equal(await ev(page, `document.getElementById('fb-form').hidden`), true);
 });

@@ -10,8 +10,8 @@ page: plain HTML, one shared stylesheet, one deferred script.
 | `zh/index.html` | Chinese homepage (`hreflang="zh-CN"`) |
 | `evidence/index.html` | English evidence page rendered from `data/experiments/*.json` |
 | `zh/evidence/index.html` | Chinese evidence page |
-| `assets/site.js` | Language-aware UI: plan selection, attribution, visit counters, form submit |
-| `cloudflare/` | Cloudflare Worker API (`/api/visit`, `/api/event`, `/api/message`, `/api/stats`, `/health`) + D1 schema |
+| `assets/site.js` | Language-aware UI: plan selection, attribution, visit counters, feedback widget, form submit |
+| `cloudflare/` | Cloudflare Worker API (`/api/visit`, `/api/event`, `/api/message`, `/api/feedback`, `/api/stats`, `/health`) + D1 schema |
 | `llms.txt`, `sitemap.xml`, `robots.txt` | Crawler surfaces |
 | `starmap.html` | Capability star map (archived interactive visualisation) |
 
