@@ -1,61 +1,40 @@
-<p align="center">
-  <img src="logo-animated.svg" alt="neox智能体" width="560">
-</p>
+# neox · GateProof — site
 
-<p align="center">
-  <em>The cognitive OS that draws its own capability map</em><br>
-  <code>neo-trixs.github.io</code> — the neox智能体 homepage
-</p>
-
----
-
-## What this is
-
-The static site for **neox智能体** — an open-source, self-evolving cognitive operating
-system in Rust (v0.34.0). The homepage is a live capability star map, not a marketing shell:
-every planet is a capability module from `.neo/capability_registry.json`, the same registry the
-topology gate reconciles against real code paths.
+Static site for **neox** / **GateProof** (v0.35.0): a recomputable delivery-gates
+audit, sold in three fixed-scope tiers. No framework, no build step for the landing
+page: plain HTML, one shared stylesheet, one deferred script.
 
 | Path | Content |
 |------|---------|
-| `index.html` | Capability star map: consciousness core, 8 code galaxies, 4 dimension nebulae, SEAL ring |
-| `llms.txt` | Machine-readable summary for AI crawlers and answer engines |
-| `robots.txt` / `sitemap.xml` | Crawl policy (AI agents explicitly allowed) and 21-page sitemap |
-| `/guide/*` | Documentation built from the NeoTrix repo (getting started, CLI, desktop, rules) |
-| `/api/*` | API, events and MCP ecosystem docs |
-| `galaxy-3d-v1.html`, `product-landing-index.html` | Earlier visualisations, kept as reference |
+| `index.html` | English homepage (default) — offer, recomputable reads, pricing, limits, contact |
+| `zh/index.html` | Chinese homepage (`hreflang="zh-CN"`) |
+| `evidence/index.html` | English evidence page rendered from `data/experiments/*.json` |
+| `zh/evidence/index.html` | Chinese evidence page |
+| `assets/site.js` | Language-aware UI: plan selection, attribution, visit counters, form submit |
+| `cloudflare/` | Cloudflare Worker API (`/api/visit`, `/api/event`, `/api/message`, `/api/stats`, `/health`) + D1 schema |
+| `llms.txt`, `sitemap.xml`, `robots.txt` | Crawler surfaces |
+| `starmap.html` | Capability star map (archived interactive visualisation) |
 
-## ## The star map is generated, not drawn by hand
+## Facts shown on the page
 
-```sh
-# build the capability network from the registry
-python3 tools/build_galaxy.py /path/to/NeoTrix galaxy.js
-# → paste the one-line `const GALAXY = …` into index.html
-```
-
-`tools/build_galaxy.py` scans the capability modules and derives the nodes, their
-capability tags and their dependency edges. The capability overview cards below the map
-compute their counts from `GALAXY` at runtime, so the page cannot drift from its data.
-
-## Local development
-
-The guide and API pages are generated from `docs/` in the
-[NeoTrix repository](https://github.com/neo-trixs/NeoTrix) with VitePress and committed here;
-the homepage in this repo is plain HTML plus three.js and needs no build.
+All public numbers have one source of truth in the Neo repository and a command
+that reproduces them:
 
 ```sh
-python3 -m http.server 8000      # preview the homepage and built docs
-npm test                          # static gates + galaxy module tests
-npm run bench                     # render-loop budget benchmark
+make -s gates-fast                          # 231 roster: 194 judged, 0 red, 4 env-blocked, 33 skips (~3.2s)
+grep -c '\.route("/api' crates/neo-neox-cli/src/serve_opencode.rs   # 47
+python3 tools/build_evidence.py --check     # evidence page must match raw JSON byte for byte
 ```
 
-`npm test` gates duplicate ids, tag balance, required anchors, a module syntax check, i18n
-switching, search, wheel zoom and the reduced-motion configuration.
+## Develop and verify
 
-## Design and accessibility
+```sh
+npm test                         # responsive + interaction + worker + site tests
+node tools/check_responsive.mjs  # 390 / 768 / 1280 checks and screenshots
+python3 tools/build_evidence.py  # rebuild evidence/index.html from data/experiments/
+```
 
-The page follows Apple's Human Interface Guidelines where they apply to the web: an 11 px type
-floor for functional labels, ≥ 4.5:1 contrast for body text (measured, not assumed), 44 px hit
-targets, visible keyboard focus, a skip link, `prefers-reduced-motion`, `prefers-contrast` and
-`prefers-reduced-transparency` fallbacks, and glass only on the floating functional layer — never
-behind body text.
+## Deploy
+
+Push to `main` on `neo-trixs/neox-site`, then deploy the site root to Cloudflare Pages
+(`neox-site`) and the `cloudflare/` service (`neox-api`) with Wrangler.

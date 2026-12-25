@@ -83,6 +83,15 @@
           "availability": "https://schema.org/InStock"
         }
       ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://neox.loc.cc/#neox",
+      "name": "neox",
+      "softwareVersion": "0.35.0",
+      "operatingSystem": "macOS",
+      "applicationCategory": "DeveloperApplication",
+      "publisher": { "@id": "https://neox.loc.cc/#org" }
     }
   ]
 }
@@ -300,7 +309,7 @@ footer{border-top:1px solid var(--line-2);padding:44px 0 60px;color:var(--ink-3)
 
 <section class="hero">
   <div class="wrap">
-    <div class="eyebrow"><span class="dot"></span>neox · GateProof · delivery gates audit</div>
+    <div class="eyebrow"><span class="dot"></span>neox 0.35.0 · GateProof · delivery gates audit</div>
     <h1>Turn “done”<br>into <em>evidence anyone can recompute</em>.</h1>
     <p class="lede">
       The neox kernel verifies every step it takes; we point it at the delivery work that keeps you up at night.
@@ -350,7 +359,7 @@ footer{border-top:1px solid var(--line-2);padding:44px 0 60px;color:var(--ink-3)
           <div class="d">Style, index drift, truth surfaces, derived counts, commit closure, capability topology…
             every gate must distinguish pass from fail; a gate that only mentions itself in a comment is treated as a bug.</div>
         </div>
-        <div class="v">194<small>gates · ~4 seconds</small></div>
+        <div class="v">194<small>gates · ~3.2 seconds</small></div>
         <pre class="cmd">make -s gates-fast   <b># roster 231: 194 judged, 0 red / 4 blocked by environment / 33 registered skips</b></pre>
       </div>
 
@@ -656,7 +665,7 @@ footer{border-top:1px solid var(--line-2);padding:44px 0 60px;color:var(--ink-3)
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 21.4 12 12 21.4 2.6 12Z" fill="none" stroke="#6C5CE0" stroke-width="1.4"/><path d="M12 7.4 16.6 12 12 16.6 7.4 12Z" fill="#8E7EF0"/></svg>
           neox · GateProof
         </div>
-        <div class="stamp">neox · GateProof · gates before promises</div>
+        <div class="stamp">neox 0.35.0 · GateProof · gates before promises</div>
         <div class="stamp" id="live-stats" hidden>
           Visits: today <b id="ls-today">-</b> · total <b id="ls-total">-</b>
           <span style="opacity:.65">· recorded by Cloudflare Workers + D1, not a static number</span>

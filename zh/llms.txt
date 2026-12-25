@@ -24,8 +24,8 @@ Contact: ruoxigod@icloud.com
 
 ## 可复算的现状事实（2026-12-24，Neo 主仓）
 
-- 版本：neox 0.34.0
-- 快速门：`make -s gates-fast` → 名录 231 道，实跑 194 道全绿（红 0），4 道缺环境未判定，33 道登记跳过；约 4 秒
+- 版本：neox 0.35.0
+- 快速门：`make -s gates-fast` → 名录 231 道，实跑 194 道全绿（红 0），4 道缺环境未判定，33 道登记跳过；约 3.2 秒
 - /api 端点：47 条，位于 crates/neo-neox-cli/src/serve_opencode.rs
 - 测试：`cargo test --locked -p neo-neox-cli` → 最近记录 287 通过 / 287（2026-12-21）
 - 证据页：https://neox.loc.cc/evidence/ （每个数字可点回 data/experiments/*.json）
