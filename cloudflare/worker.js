@@ -206,6 +206,68 @@ async function sendNotifications(env, payload) {
   return results.some((r) => r.status === 'fulfilled' && r.value === true);
 }
 
+async function computeStats(env) {
+
+        const today = nowIso().slice(0, 10);
+        const total = await env.DB.prepare('SELECT COUNT(*) AS n FROM visits').first();
+        const td = await env.DB.prepare('SELECT COUNT(*) AS n FROM visits WHERE ts >= ?').bind(`${today} 00:00:00`).first();
+        const byPath = await env.DB.prepare('SELECT path, COUNT(*) AS n FROM visits GROUP BY path ORDER BY n DESC LIMIT 10').all();
+        const byCountry = await env.DB.prepare("SELECT COALESCE(country,'??') AS country, COUNT(*) AS n FROM visits GROUP BY country ORDER BY n DESC LIMIT 10").all();
+        const msg = await env.DB.prepare('SELECT COUNT(*) AS n FROM messages').first();
+        const srcVisits = await env.DB.prepare(
+          "SELECT COALESCE(NULLIF(source,''),'direct') AS source, COUNT(*) AS n FROM visits GROUP BY COALESCE(NULLIF(source,''),'direct') ORDER BY n DESC LIMIT 20",
+        ).all();
+        const srcLeads = await env.DB.prepare(
+          "SELECT COALESCE(NULLIF(source,''),'direct') AS source, COUNT(*) AS n FROM messages GROUP BY COALESCE(NULLIF(source,''),'direct')",
+        ).all();
+        const evRows = await env.DB.prepare('SELECT event, COUNT(*) AS n FROM events GROUP BY event').all();
+        const leadMap = new Map((srcLeads.results || []).map((r) => [r.source, r.n]));
+        const sources = (srcVisits.results || []).map((r) => ({
+          source: r.source,
+          visits: r.n,
+          leads: leadMap.get(r.source) || 0,
+        }));
+        const events = {};
+        for (const r of evRows.results || []) events[r.event] = r.n;
+        const fb = await env.DB.prepare(
+          'SELECT COUNT(*) AS total, COALESCE(SUM(helpful),0) AS helpful, COALESCE(SUM(CASE WHEN helpful=0 THEN 1 ELSE 0 END),0) AS not_helpful FROM feedback',
+        ).first();
+        const fbKinds = await env.DB.prepare('SELECT kind, COUNT(*) AS n FROM feedback GROUP BY kind ORDER BY n DESC').all();
+        const byKind = {};
+        for (const r of fbKinds.results || []) byKind[r.kind || 'other'] = r.n;
+        const fbTotal = Number(fb.total || 0);
+        const fbHelpful = Number(fb.helpful || 0);
+        const feedback = {
+          total: fbTotal,
+          helpful: fbHelpful,
+          not_helpful: Number(fb.not_helpful || 0),
+          helpful_rate: fbTotal ? Math.round((fbHelpful * 1000) / fbTotal) / 10 : null,
+          by_kind: byKind,
+        };
+          return {
+    visits: { total: total.n, today: td.n },
+    messages: msg.n,
+    top_paths: byPath.results,
+    top_countries: byCountry.results,
+    sources,
+    events,
+    leads: msg.n,
+    feedback,
+  };
+}
+
+async function runPulse(env, date = new Date()) {
+  const stats = await computeStats(env);
+  const ts = date.toISOString().replace('T', ' ').slice(0, 19);
+  const day = ts.slice(0, 10);
+  await env.DB.prepare(
+    'INSERT INTO pulse (day, ts, payload) VALUES (?,?,?) ON CONFLICT(day) DO UPDATE SET ts=excluded.ts, payload=excluded.payload',
+  )
+    .bind(day, ts, JSON.stringify(stats))
+    .run();
+  return { day, ts, stats };
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -257,57 +319,7 @@ export default {
       }
 
       if (p === '/api/stats' && req.method === 'GET') {
-        const today = nowIso().slice(0, 10);
-        const total = await env.DB.prepare('SELECT COUNT(*) AS n FROM visits').first();
-        const td = await env.DB.prepare('SELECT COUNT(*) AS n FROM visits WHERE ts >= ?').bind(`${today} 00:00:00`).first();
-        const byPath = await env.DB.prepare('SELECT path, COUNT(*) AS n FROM visits GROUP BY path ORDER BY n DESC LIMIT 10').all();
-        const byCountry = await env.DB.prepare("SELECT COALESCE(country,'??') AS country, COUNT(*) AS n FROM visits GROUP BY country ORDER BY n DESC LIMIT 10").all();
-        const msg = await env.DB.prepare('SELECT COUNT(*) AS n FROM messages').first();
-        const srcVisits = await env.DB.prepare(
-          "SELECT COALESCE(NULLIF(source,''),'direct') AS source, COUNT(*) AS n FROM visits GROUP BY COALESCE(NULLIF(source,''),'direct') ORDER BY n DESC LIMIT 20",
-        ).all();
-        const srcLeads = await env.DB.prepare(
-          "SELECT COALESCE(NULLIF(source,''),'direct') AS source, COUNT(*) AS n FROM messages GROUP BY COALESCE(NULLIF(source,''),'direct')",
-        ).all();
-        const evRows = await env.DB.prepare('SELECT event, COUNT(*) AS n FROM events GROUP BY event').all();
-        const leadMap = new Map((srcLeads.results || []).map((r) => [r.source, r.n]));
-        const sources = (srcVisits.results || []).map((r) => ({
-          source: r.source,
-          visits: r.n,
-          leads: leadMap.get(r.source) || 0,
-        }));
-        const events = {};
-        for (const r of evRows.results || []) events[r.event] = r.n;
-        const fb = await env.DB.prepare(
-          'SELECT COUNT(*) AS total, COALESCE(SUM(helpful),0) AS helpful, COALESCE(SUM(CASE WHEN helpful=0 THEN 1 ELSE 0 END),0) AS not_helpful FROM feedback',
-        ).first();
-        const fbKinds = await env.DB.prepare('SELECT kind, COUNT(*) AS n FROM feedback GROUP BY kind ORDER BY n DESC').all();
-        const byKind = {};
-        for (const r of fbKinds.results || []) byKind[r.kind || 'other'] = r.n;
-        const fbTotal = Number(fb.total || 0);
-        const fbHelpful = Number(fb.helpful || 0);
-        const feedback = {
-          total: fbTotal,
-          helpful: fbHelpful,
-          not_helpful: Number(fb.not_helpful || 0),
-          helpful_rate: fbTotal ? Math.round((fbHelpful * 1000) / fbTotal) / 10 : null,
-          by_kind: byKind,
-        };
-        return json(
-          {
-            ok: true,
-            visits: { total: total.n, today: td.n },
-            messages: msg.n,
-            top_paths: byPath.results,
-            top_countries: byCountry.results,
-            sources,
-            events,
-            leads: msg.n,
-            feedback,
-          },
-          200,
-          origin,
-        );
+        return json({ ok: true, ...(await computeStats(env)) }, 200, origin);
       }
 
       if (p === '/api/message' && req.method === 'POST') {
@@ -432,9 +444,32 @@ export default {
         return json({ ok: true }, 200, origin);
       }
 
+      if (p === '/api/pulse' && req.method === 'GET') {
+        const auth = req.headers.get('Authorization') || '';
+        if (!env.ADMIN_TOKEN || auth !== `Bearer ${env.ADMIN_TOKEN}`) {
+          return json({ ok: false, error: 'unauthorized' }, 401, origin);
+        }
+        const lim = Math.max(1, Math.min(180, Number(url.searchParams.get('limit')) || 30));
+        const rows = await env.DB.prepare('SELECT day, ts, payload FROM pulse ORDER BY day DESC LIMIT ?').bind(lim).all();
+        const pulses = (rows.results || []).map((r) => {
+          let stats = null;
+          try {
+            stats = JSON.parse(r.payload);
+          } catch {
+            stats = null;
+          }
+          return { day: r.day, ts: r.ts, stats };
+        });
+        return json({ ok: true, pulses }, 200, origin);
+      }
+
       return json({ ok: false, error: 'not found' }, 404, origin);
     } catch (e) {
       return json({ ok: false, error: String(e && e.message ? e.message : e) }, 500, origin);
     }
+  },
+
+  async scheduled(event, env) {
+    await runPulse(env, new Date());
   },
 };

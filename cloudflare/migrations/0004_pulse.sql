@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS pulse (
+  day TEXT PRIMARY KEY,
+  ts TEXT NOT NULL,
+  payload TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pulse_ts ON pulse(ts);

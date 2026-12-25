@@ -27,6 +27,10 @@ function makeDB(handler = () => undefined) {
     if (/SELECT COUNT\(\*\) AS total, COALESCE\(SUM\(helpful\)/.test(sql)) return { total: 3, helpful: 2, not_helpful: 1 };
     if (/SELECT kind, COUNT\(\*\) AS n FROM feedback GROUP BY kind/.test(sql)) return { results: [{ kind: 'unclear', n: 2 }, { kind: 'bug', n: 1 }] };
     if (/INSERT INTO feedback/.test(sql)) return { meta: { last_row_id: 9 } };
+    if (/INSERT INTO pulse/.test(sql)) return { meta: { changes: 1 } };
+    if (/FROM pulse ORDER BY day DESC/.test(sql)) {
+      return { results: [{ day: '2026-12-25', ts: '2026-12-25 01:17:00', payload: JSON.stringify({ visits: { total: 42, today: 3 }, messages: 1, leads: 1, feedback: { total: 3, helpful: 2, not_helpful: 1, helpful_rate: 66.7, by_kind: { unclear: 2, bug: 1 } } }) }] };
+    }
     if (/FROM feedback ORDER BY id DESC/.test(sql)) {
       return { results: [{ id: 9, ts: '2026-01-01 00:00:00', helpful: 0, kind: 'unclear', body: 'pricing was buried', email: '', path: '/', source: 'github', medium: 'social', campaign: 'launch' }] };
     }
@@ -514,4 +518,37 @@ test('GET /api/stats reports feedback aggregates', async () => {
   assert.equal(body.feedback.helpful, 2);
   assert.equal(body.feedback.helpful_rate, 66.7);
   assert.deepEqual(body.feedback.by_kind, { unclear: 2, bug: 1 });
+});
+
+test('GET /api/pulse requires admin token and returns stored snapshots', async () => {
+  const db = makeDB();
+  const env = { DB: db, ADMIN_TOKEN: 'secret' };
+  const denied = await worker.fetch(new Request('https://api.test/api/pulse'), env, makeCtx());
+  assert.equal(denied.status, 401);
+  const res = await worker.fetch(
+    new Request('https://api.test/api/pulse?limit=5', { headers: { Authorization: 'Bearer secret' } }),
+    env,
+    makeCtx(),
+  );
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.pulses.length, 1);
+  assert.equal(body.pulses[0].day, '2026-12-25');
+  assert.equal(body.pulses[0].stats.visits.total, 42);
+  const sel = db.calls.find((c) => /FROM pulse ORDER BY day DESC/.test(c.sql));
+  assert.ok(sel);
+  assert.deepEqual(sel.params, [5]);
+});
+
+test('scheduled handler writes a daily pulse snapshot', async () => {
+  const db = makeDB();
+  await worker.scheduled({ cron: '17 1 * * *' }, { DB: db });
+  const ins = db.calls.find((c) => /INSERT INTO pulse/.test(c.sql));
+  assert.ok(ins);
+  assert.match(ins.params[0], /^\d{4}-\d{2}-\d{2}$/);
+  const payload = JSON.parse(ins.params[2]);
+  assert.equal(payload.visits.total, 42);
+  assert.equal(payload.feedback.total, 3);
+  assert.equal(payload.leads, 1);
 });
