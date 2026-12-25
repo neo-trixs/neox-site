@@ -142,7 +142,7 @@ test('转化与 GEO 结构：FAQ 可见且与 JSON-LD 逐字一致，风险逆�
   ];
   for (const [name, q] of pages) {
     const html = readFileSync(REPO + name, 'utf8');
-    assert.match(html, /--action:#0B6B55/);
+    assert.match(html, /--action:#B3321C/);
     assert.match(html, /class="btn solid nav-cta"/);
     assert.match(html, /class="factbar"/);
     assert.match(html, /class="assure"/);
