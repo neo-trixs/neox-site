@@ -135,6 +135,52 @@ test('英中双语结构：根站与证据页为英文，中文页保留在 /zh/
   assert.match(zhEvidence, /rel="canonical" href="https:\/\/neox\.loc\.cc\/zh\/evidence\/"/);
 });
 
+test('转化与 GEO 结构：FAQ 可见且与 JSON-LD 逐字一致，风险逆转与 CTA 主次', () => {
+  const pages = [
+    ['index.html', /Guide|\/|What exactly is GateProof Audit\?/],
+    ['zh/index.html', /门证体检到底是什么/],
+  ];
+  for (const [name, q] of pages) {
+    const html = readFileSync(REPO + name, 'utf8');
+    assert.match(html, /--action:#0B6B55/);
+    assert.match(html, /class="btn solid nav-cta"/);
+    assert.match(html, /class="factbar"/);
+    assert.match(html, /class="assure"/);
+    assert.match(html, /<section id="faq">/);
+    assert.equal((html.match(/<details open>/g) || []).length, 6, `${name} FAQ 数量`);
+    assert.ok(html.indexOf('id="faq"') < html.indexOf('id="contact"'), `${name} FAQ 应在联系之前`);
+    const visible = [...html.matchAll(/<details open><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)]
+      .map((m) => [m[1], m[2]]);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">\s*(\{[\s\S]*?\})\s*<\/script>/)[1]);
+    const faq = ld['@graph'].find((g) => g['@type'] === 'FAQPage');
+    assert.ok(faq, `${name} 缺 FAQPage`);
+    assert.equal(faq.mainEntity.length, 6);
+    visible.forEach(([qq, aa], i) => {
+      assert.equal(faq.mainEntity[i].name, qq);
+      assert.equal(faq.mainEntity[i].acceptedAnswer.text, aa);
+    });
+    assert.match(html, q);
+    // 不编造社会证明：不出现未经证实的「最常买」
+    assert.equal(/most bought|最常买/i.test(html), false);
+    // 首屏主 CTA 指向诊断，次 CTA 指向价格
+    const hero = html.slice(html.indexOf('class="cta"'), html.indexOf('class="factbar"'));
+    const first = hero.match(/href="([^"]+)"/)[1];
+    assert.equal(first, '#contact');
+    assert.match(hero, /data-detail="hero-cta"/);
+  }
+  const zh = readFileSync(REPO + 'zh/index.html', 'utf8');
+  const ldZh = JSON.parse(zh.match(/<script type="application\/ld\+json">\s*(\{[\s\S]*?\})\s*<\/script>/)[1]);
+  assert.equal(ldZh['@graph'].find((g) => g['@type'] === 'WebPage').url, 'https://neox.loc.cc/zh/');
+  const enL = readFileSync(REPO + 'llms.txt', 'utf8');
+  const zhL = readFileSync(REPO + 'zh/llms.txt', 'utf8');
+  for (const [name, txt] of [['llms.txt', enL], ['zh/llms.txt', zhL]]) {
+    assert.match(txt, /2026-12-25/, `${name} 日期`);
+    assert.match(txt, /FAQ|常见问题/, `${name} FAQ 摘要`);
+  }
+  assert.match(enL, /What if the verdict is no-go\?/);
+  assert.match(zhL, /Canonical: https:\/\/neox\.loc\.cc\/zh\//);
+});
+
 test('英文页：英文文案、方案带入与提交', { timeout: 40000 }, async (t) => {
   if (!browser) return t.skip('no Chrome/Chromium');
   requests = [];

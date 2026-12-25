@@ -21,7 +21,16 @@ Contact: ruoxigod@icloud.com
 
 Payment schedule 40% / 30% / 30% (signing / delivery / closeout). Contracting party is a natural person; GateProof is the registered business name used for billing.
 
-## Recomputable facts (2026-12-24, Neo main repository)
+## FAQ (same questions and answers as the visible FAQ and FAQPage JSON-LD)
+
+- What exactly is GateProof Audit? A fixed-fee, one-week audit of your software delivery process: the 10 highest-value delivery gates, an evidence list, and a written go / no-go verdict. The verdict comes first; every claim is traceable and recomputable.
+- How much does it cost? ¥8,000 for the one-week audit. If the verdict is go and you continue to implementation, the fee is credited 100%; the quote is valid for 14 days.
+- How long does it take? One week from kickoff to written verdict; implementation takes 4–8 weeks.
+- What do I receive? A written go / no-go verdict, the 10 highest-value gates, an evidence list with recomputable claims, and one online readout call.
+- What if the verdict is no-go? You keep the written verdict and the evidence; there is no commitment to implementation and nothing further to pay.
+- Why should I trust the numbers? Every number links back to a runnable artifact or command; if your run disagrees with the page, your result wins.
+
+## Recomputable facts (2026-12-25, Neo main repository)
 
 - Version: neox 0.35.0
 - Fast gates: `make -s gates-fast` → roster of 231, 194 executed and green (0 red), 4 undetermined for missing environment, 33 registered skips; about 3.2 seconds
