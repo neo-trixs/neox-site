@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成本与通过率的可复算证据 · neox智能体 · 门证</title>
+<meta name="description" content="neox 在自有真任务上的档位对照：多少次、多少钱、多少次通过，每个数字都能点回原始结果并自己重跑。">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://neox.loc.cc/zh/evidence/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="neox智能体 · 门证">
+<meta property="og:url" content="https://neox.loc.cc/zh/evidence/">
+<meta property="og:title" content="成本与通过率的可复算证据 · neox智能体 · 门证">
+<meta property="og:description" content="每个数字都能点回原始 JSON 并自己重跑。">
+<meta property="og:image" content="https://neox.loc.cc/github-social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"成本与通过率的可复算证据","url":"https://neox.loc.cc/evidence/","isPartOf":{"@id":"https://neox.loc.cc/#website"},"about":{"@id":"https://neox.loc.cc/#service"}}
+</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#080808; --panel:#111; --line:#222; --ink:#ececec; --dim:#9a9a9a; --gold:#D6AC58; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB",sans-serif; }
+  .wrap { max-width:900px; margin:0 auto; padding:56px 22px 96px; }
+  h1 { font-size:34px; line-height:1.25; margin:0 0 10px; font-weight:650; letter-spacing:-.01em; }
+  h1 em { color:var(--gold); font-style:normal; }
+  .lede { color:var(--dim); margin:0 0 34px; }
+  h2 { font-size:21px; margin:0 0 8px; font-weight:650; }
+  .exp { border-top:1px solid var(--line); padding-top:26px; margin-top:34px; }
+  .q { color:var(--ink); margin:0 0 14px; }
+  .meta { display:grid; grid-template-columns:88px 1fr; gap:6px 14px; margin:0 0 16px; }
+  .meta dt { color:var(--dim); font-size:13px; }
+  .meta dd { margin:0; font-size:14px; color:#cfcfcf; }
+  code { background:#161616; border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:13px; }
+  a { color:var(--gold); }
+  .tw { overflow-x:auto; margin:0 0 14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th,td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--dim); font-weight:500; font-size:12.5px; }
+  .result { background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--gold);
+             border-radius:6px; padding:12px 14px; margin:0 0 10px; }
+  .caveat { color:var(--dim); font-size:13.5px; margin:0; }
+  .top { border:1px solid var(--line); background:var(--panel); border-radius:8px; padding:16px 18px; margin:0 0 8px; }
+  footer { border-top:1px solid var(--line); margin-top:44px; padding-top:20px; color:var(--dim); font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><em>贵 2–7 倍</em>的模型档位，在我们的真任务上<br>没有带来可观察的通过率提升</h1>
+  <p class="lede">下面三张表的每个数字都由 <code>data/experiments/*.json</code> 算出来，并且链回那个文件；
+     判据是可执行命令或本地算出的真值，不是「我看了一遍觉得挺好」。你可以自己重跑。</p>
+
+  <div class="top">
+    <p style="margin:0 0 8px"><b>结论先写清楚</b></p>
+    <p style="margin:0;color:#cfcfcf;font-size:14.5px">
+      三组实验里，便宜档与强档的通过次数分别差 0–1 次（合计 n=71），而成本差 2×–6.9×。
+      这不是「越便宜越好」的证明 —— 是「档位不是主要变量」的证明：
+      我们遇到的失败里，最大的单一来源是 <b>harness 自身的缺陷</b>，
+      而不是模型不够聪明。四条实测缺陷（步预算算错、沙箱没有工具链、改不了已有文件、长跑共用一条网关 key）
+      都已修，并写进仓库的技术笔记。
+    </p>
+  </div>
+
+  <section class="exp" id="sample">
+    <h2>样例证据包 · 一条命令产出五份文件</h2>
+    <p class="q">不需要网络、API key 或常驻服务：一条离线 demo 就能生成可校验的证据目录。</p>
+    <dl class="meta">
+      <dt>生成</dt><dd><code>neox demo --headless --out evidence/sample</code></dd>
+      <dt>校验</dt><dd><code>neox evidence --verify evidence/sample</code></dd>
+      <dt>文件</dt><dd><a href="/evidence/sample/manifest.json">manifest.json</a> · <a href="/evidence/sample/events.jsonl">events.jsonl</a> · <a href="/evidence/sample/diff.patch">diff.patch</a> · <a href="/evidence/sample/checks.txt">checks.txt</a> · <a href="/evidence/sample/README.md">README.md</a></dd>
+    </dl>
+    <p class="result">manifest.json 记录每个文件的 SHA-256；解析器重算后逐项比对，任何字节变化都会让校验失败。</p>
+    <p class="caveat"><b>边界：</b>这是离线演示包，证明的是「证据格式与校验路径可复现」，不代表某个真实会话的完整上下文。</p>
+  </section>
+
+  
+<section class="exp" id="e1">
+  <h2>实验 1 · 读文件、报事实</h2>
+  <p class="q">同一道「必须用工具才能答」的仓内事实题，便宜档答得对吗？</p>
+  <dl class="meta">
+    <dt>怎么测</dt><dd>唯一 token 的行号 20 条 + 某文件 `pub fn ` 出现次数 9 条，两档同题同 prompt，答案由本地算出、判据是「答案里必须出现那个串」。</dd>
+    <dt>判据</dt><dd>本地计算的真值字符串命中</dd>
+    <dt>复跑</dt><dd><code>python3 docs/strategy/experiments/tau30.py</code></dd>
+    <dt>原始数据</dt><dd><a href="../../data/experiments/e1-facts-29.json">e1-facts-29.json</a>（页面上每个数字都可点回这里）</dd>
+  </dl>
+  <div class="tw"><table><thead><tr><th>口径</th><th>便宜档</th><th>强档</th><th>成本比</th></tr></thead><tbody><tr><td>通过次数</td><td>29 / 29</td><td>28 / 29</td><td>—</td></tr><tr><td>token</td><td>772,327</td><td>810,320</td><td>—</td></tr><tr><td>成本</td><td>$0.0148</td><td>$0.0671</td><td>4.5×</td></tr></tbody></table></div>
+  <p class="result">便宜档 29/29，强档 28/29；没有一条因无正文而失败（失败调用 0 次）。</p>
+  <p class="caveat"><b>边界：</b>题面模板化（行号 / 次数）比真实需求容易；只测两档；n=29 仍小。</p>
+</section>
+
+<section class="exp" id="e2">
+  <h2>实验 2 · 多步任务（改完必须过判据）</h2>
+  <p class="q">要写、要跑、要看错再改的任务，一次做对的比例是多少？</p>
+  <dl class="meta">
+    <dt>怎么测</dt><dd>5 个任务 × 2 档 × 3 轮 = 30 次；每次在独立副本里跑，判据是可执行命令（`rustc --test`、`--selftest` 出 PASS、`--json` 可解析、改名后编译且自测仍绿）。</dd>
+    <dt>判据</dt><dd>可执行命令的退出码与输出</dd>
+    <dt>复跑</dt><dd><code>TAU_ROUNDS=3 python3 docs/strategy/experiments/tau_tasks.py</code></dd>
+    <dt>原始数据</dt><dd><a href="../../data/experiments/e2b-multistep-70.json">e2b-multistep-70.json</a>（页面上每个数字都可点回这里）</dd>
+  </dl>
+  <div class="tw"><table><thead><tr><th>口径</th><th>便宜档</th><th>强档</th><th>成本比</th></tr></thead><tbody><tr><td>add_flag · cheap</td><td>2 / 3</td><td></td><td></td></tr><tr><td>add_flag · strong</td><td>0 / 3</td><td></td><td></td></tr><tr><td>fix_bug · cheap</td><td>0 / 3</td><td></td><td></td></tr><tr><td>fix_bug · strong</td><td>2 / 3</td><td></td><td></td></tr><tr><td>new_script · cheap</td><td>3 / 3</td><td></td><td></td></tr><tr><td>new_script · strong</td><td>3 / 3</td><td></td><td></td></tr><tr><td>rename · cheap</td><td>0 / 3</td><td></td><td></td></tr><tr><td>rename · strong</td><td>1 / 3</td><td></td><td></td></tr><tr><td>rust_new · cheap</td><td>3 / 3</td><td></td><td></td></tr><tr><td>rust_new · strong</td><td>3 / 3</td><td></td><td></td></tr><tr><td>合计（30 次）</td><td>8 / 15</td><td>9 / 15</td><td>6.2×</td></tr><tr><td>**再加 70 次后合计**</td><td>**34 / 50**</td><td>**32 / 50**</td><td>**5.8×**</td></tr></tbody></table></div>
+  <p class="result">100 次合计：便宜档 34/50，强档 32/50 —— 差 2 次，成本差 5.8×。样本从 30 加到 100，结论没有翻。</p>
+  <p class="caveat"><b>边界：</b>同一任务有方差（同一题一轮过、一轮不过），所以报的是「通过次数 / 尝试次数」，不是一次性比例；n=30 分到每个任务只有 3 次。</p>
+</section>
+
+<section class="exp" id="e3">
+  <h2>实验 3 · 精准定位 / 跨文件一致</h2>
+  <p class="q">「找出被改动的那一处」和「跨三个文件保持一致」，贵的档位更稳吗？</p>
+  <dl class="meta">
+    <dt>怎么测</dt><dd>植入可机判的坏法（取首个变更文件改成取最后一个、条件写窄、跨 3 文件改名），两档同题；每次运行独立副本 + 独立网关 key。</dd>
+    <dt>判据</dt><dd>`--selftest` PASS + 旧名不存在 + 引用方自测仍 0</dd>
+    <dt>复跑</dt><dd><code>TAU_ONLY=rename,cross_rename TAU_ROUNDS=3 python3 docs/strategy/experiments/tau_tasks.py</code></dd>
+    <dt>原始数据</dt><dd><a href="../../data/experiments/e3-rename-12.json">e3-rename-12.json</a>（页面上每个数字都可点回这里）</dd>
+  </dl>
+  <div class="tw"><table><thead><tr><th>口径</th><th>便宜档</th><th>强档</th><th>成本比</th></tr></thead><tbody><tr><td>cross_rename · cheap</td><td>2 / 3</td><td></td><td></td></tr><tr><td>cross_rename · strong</td><td>1 / 3</td><td></td><td></td></tr><tr><td>rename · cheap</td><td>2 / 3</td><td></td><td></td></tr><tr><td>rename · strong</td><td>2 / 3</td><td></td><td></td></tr><tr><td>合计</td><td>4 / 6</td><td>3 / 6</td><td>6.9×</td></tr></tbody></table></div>
+  <p class="result">便宜档 4/6，强档 3/6，成本差 6.9×。</p>
+  <p class="caveat"><b>边界：</b>这一轮最初跑出「两档全灭」是**测量错误**（30 次共用一条网关 key，整簇无回执且文件没改）；改成每次一条新 key 后同一任务可达。纠正过程写在仓库的 `docs/strategy/tau-experiment-2-2026-12-19.md` 里。</p>
+</section>
+
+  <footer>
+  <p><a href="/zh/">← neox智能体 · 门证</a> · <a href="/zh/#pricing">价格</a> · <a href="/zh/#contact">联系</a></p>
+    <p>口径与自我纠错都写在仓库：<code>docs/strategy/tau-experiment-1-2026-12-19.md</code>、
+       <code>docs/strategy/tau-experiment-2-2026-12-19.md</code>（含一次把自己的测量错误当成模型结论的纠正记录）。</p>
+    <p>本页不含源码，只含结果与复跑方式。有问题或想复现：<a href="mailto:ruoxigod@icloud.com?subject=neox%20证据页">写信给我</a>。</p>
+  </footer>
+</div>
+</body>
+</html>

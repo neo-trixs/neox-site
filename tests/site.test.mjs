@@ -46,13 +46,13 @@ before(async () => {
   });
   await new Promise((r) => mock.listen(0, '127.0.0.1', r));
   mockUrl = `http://127.0.0.1:${mock.address().port}`;
-  const zh = readFileSync(REPO + 'index.html', 'utf8');
-  const en = readFileSync(REPO + 'en/index.html', 'utf8');
+  const zh = readFileSync(REPO + 'zh/index.html', 'utf8');
+  const en = readFileSync(REPO + 'index.html', 'utf8');
   const inject = (h, src) => h.replace(src, `<script>window.NEOX_API_BASE=${JSON.stringify(mockUrl)}</script>${src}`);
   srv = await serve(REPO, {
     virtual: {
-      '/__t_zh.html': inject(zh, '<script src="assets/site.js" defer></script>'),
-      '/__t_en.html': inject(en, '<script src="../assets/site.js" defer></script>'),
+      '/__t_zh.html': inject(zh, '<script src="/assets/site.js" defer></script>'),
+      '/__t_en.html': inject(en, '<script src="assets/site.js" defer></script>'),
     },
   });
   if (chromePath()) browser = await launch();
@@ -116,6 +116,23 @@ test('中文首页：归因、实时读数、方案带入、事件、表单、�
   await page.evaluate(`document.getElementById('pricing').scrollIntoView()`);
   assert.ok(await waitFor(page, `sessionStorage.getItem('neox_pricing_seen') === '1'`));
   assert.ok(requests.some((r) => r.path === '/api/event' && r.body.event === 'pricing_view'));
+});
+
+test('英中双语结构：根站与证据页为英文，中文页保留在 /zh/', () => {
+  const en = readFileSync(REPO + 'index.html', 'utf8');
+  const enEvidence = readFileSync(REPO + 'evidence/index.html', 'utf8');
+  for (const [name, html] of [['index.html', en], ['evidence/index.html', enEvidence]]) {
+    assert.equal(/[\u4e00-\u9fff]/.test(html), false, `${name} 仍含中文字符`);
+    assert.match(html, /<html lang="en">/);
+    assert.match(html, /rel="canonical" href="https:\/\/neox\.loc\.cc\/(?:evidence\/)?"/);
+  }
+  assert.match(en, /hreflang="zh-CN" href="https:\/\/neox\.loc\.cc\/zh\/"/);
+  assert.match(en, /hreflang="en" href="https:\/\/neox\.loc\.cc\/"/);
+  const zh = readFileSync(REPO + 'zh/index.html', 'utf8');
+  assert.match(zh, /<html lang="zh-CN">/);
+  assert.match(zh, /rel="canonical" href="https:\/\/neox\.loc\.cc\/zh\/"/);
+  const zhEvidence = readFileSync(REPO + 'zh/evidence/index.html', 'utf8');
+  assert.match(zhEvidence, /rel="canonical" href="https:\/\/neox\.loc\.cc\/zh\/evidence\/"/);
 });
 
 test('英文页：英文文案、方案带入与提交', { timeout: 40000 }, async (t) => {

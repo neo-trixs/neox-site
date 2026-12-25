@@ -1,37 +1,37 @@
-# neox智能体 · 门证
+# neox · GateProof
 
-> 给软件交付做「可复算体检」的独立顾问业务：1 周交付结论与证据清单，先给 go / no-go 结论，费用 100% 抵扣后续落地。工具链名 neox智能体，业务名 NeoMolt · 门证。
+> An independent consulting practice for recomputable software-delivery audits: one week to a go / no-go verdict plus an evidence list, credited 100% toward implementation. Product name: neox; practice name: GateProof.
 
 Canonical: https://neox.loc.cc/
-English: https://neox.loc.cc/en/
+Chinese: https://neox.loc.cc/zh/
 Evidence: https://neox.loc.cc/evidence/
 Contact: ruoxigod@icloud.com
 
-## 卖什么（三档，固定范围与交付物；报价 14 天有效）
+## What is sold (three fixed-scope tiers, quotes valid 14 days)
 
-1. 门证付费体检 — ¥8,000 / 1 周
-   - 现状审计：找出最值钱的 10 条交付判据，以及为什么
-   - 书面 go / no-go 结论 + 证据清单；1 次线上解读会
-   - 100% 抵扣后续落地
-2. 门证落地（推荐） — ¥68,000 / 4–5 周
-   - 20–60 道可区分过 / 不过的门；数字产生器 + 交付物溯源；接进现有 CI
-   - 1 次团队交接与维护手册
-3. 门证私有部署 — ¥148,000 / 6–8 周
-   - 落地全部内容 + 私有化部署 + 运维手册 + 1 次远程安装 + 30 天邮件支持
+1. GateProof Audit — ¥8,000 CNY / 1 week
+   - Current-state audit: the 10 highest-value delivery gates and why they matter
+   - Written go / no-go verdict plus an evidence list; one online readout call
+   - Credited 100% toward implementation
+2. GateProof Implementation (recommended) — ¥68,000 CNY / 4–5 weeks
+   - 20–60 pass/fail gates; numeric proof generators plus delivery traceability; wired into existing CI
+   - One team handover and maintenance guide
+3. GateProof Private Deployment — ¥148,000 CNY / 6–8 weeks
+   - Everything above plus private deployment, operations guide, one remote installation, 30 days of email support
 
-付款节奏 40% / 30% / 30%（签约 / 交付 / 结项）。签约主体为自然人，NeoMolt · 门证为业务名。
+Payment schedule 40% / 30% / 30% (signing / delivery / closeout). Contracting party is a natural person; GateProof is the registered business name used for billing.
 
-## 可复算的现状事实（2026-12-24，Neo 主仓）
+## Recomputable facts (2026-12-24, Neo main repository)
 
-- 版本：neox 0.34.0
-- 快速门：`make -s gates-fast` → 名录 231 道，实跑 194 道全绿（红 0），4 道缺环境未判定，33 道登记跳过；约 4 秒
-- /api 端点：47 条，位于 crates/neo-neox-cli/src/serve_opencode.rs
-- 测试：`cargo test --locked -p neo-neox-cli` → 最近记录 287 通过 / 287（2026-12-21）
-- 证据页：https://neox.loc.cc/evidence/ （每个数字可点回 data/experiments/*.json）
+- Version: neox 0.34.0
+- Fast gates: `make -s gates-fast` → roster of 231, 194 executed and green (0 red), 4 undetermined for missing environment, 33 registered skips; about 4 seconds
+- /api endpoints: 47, in crates/neo-neox-cli/src/serve_opencode.rs
+- Tests: `cargo test --locked -p neo-neox-cli` → last recorded 287 passed / 287 (2026-12-21)
+- Evidence page: https://neox.loc.cc/evidence/ (every number links back to data/experiments/*.json)
 
-## 边界（没做到的，先写清楚）
+## Limits (what is not done is stated first)
 
-- 窗口内点击发消息：/api 真对话已验通，点击发送尚待人工确认
-- 签名发行包：尚未发布，目前仅本机构建
-- 源码：公开仓库只有文档与证据，源码未随发行包发布
-- neox 桌面端尚未单独定价；当前在售的是门证服务
+- Sending a message from the window: /api chat is verified, the send click still needs human confirmation
+- Signed installer: not published yet, local builds only
+- Source code: the public repository contains only docs and evidence; source is not released with the installer
+- neox desktop has no standalone price; the only offering on sale is the GateProof service

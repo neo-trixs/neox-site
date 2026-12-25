@@ -44,7 +44,7 @@ const WIDTHS = widthArg
 // 每页的交互剧本：点开索引项，让详情/答案真的出现（纯 CSS 收音机 + 星座标签）
 const PAGES = {
   'index.html': { clicks: [], expect: [] },
-  'en/index.html': { clicks: [], expect: [] },
+  'zh/index.html': { clicks: [], expect: [] },
   'starmap.html': { clicks: ['.cst-tag.visible'], expect: ['#cst-panel'] },
 };
 const PAGE_LIST = Object.keys(PAGES);

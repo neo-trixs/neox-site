@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://neox.loc.cc/</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://neox.loc.cc/en/</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://neox.loc.cc/evidence/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://neox.loc.cc/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://neox.loc.cc/zh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://neox.loc.cc/evidence/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://neox.loc.cc/zh/evidence/</loc><lastmod>2026-12-25</lastmod></url>
 </urlset>

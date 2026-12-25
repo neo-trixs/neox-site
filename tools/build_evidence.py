@@ -23,7 +23,7 @@ def load(name: str) -> dict:
 
 
 def money(v) -> str:
-    return f"${v:.4f}" if isinstance(v, (int, float)) else "未记账"
+    return f"${v:.4f}" if isinstance(v, (int, float)) else "unrecorded"
 
 
 def pct(part: int, whole: int) -> str:
@@ -45,14 +45,14 @@ def experiment(*, eid: str, title: str, question: str, method: str, judge: str,
   <h2>{title}</h2>
   <p class="q">{question}</p>
   <dl class="meta">
-    <dt>怎么测</dt><dd>{method}</dd>
-    <dt>判据</dt><dd>{judge}</dd>
-    <dt>复跑</dt><dd><code>{command}</code></dd>
-    <dt>原始数据</dt><dd><a href="{src}">{source}</a>（页面上每个数字都可点回这里）</dd>
+    <dt>How measured</dt><dd>{method}</dd>
+    <dt>Criterion</dt><dd>{judge}</dd>
+    <dt>Re-run</dt><dd><code>{command}</code></dd>
+    <dt>Raw data</dt><dd><a href="{src}">{source}</a> (every number on this page links back here)</dd>
   </dl>
-  {table(["口径", "便宜档", "强档", "成本比"], rows)}
+  {table(["Case", "Cheap tier", "Strong tier", "Cost ratio"], rows)}
   <p class="result">{result}</p>
-  <p class="caveat"><b>边界：</b>{caveat}</p>
+  <p class="caveat"><b>Boundary:</b> {caveat}</p>
 </section>"""
 
 
@@ -71,9 +71,9 @@ def build() -> str:
     }
 
     e1_rows = [
-        ["通过次数", f"{e1['cheap_pass']} / {e1['n']}", f"{e1['strong_pass']} / {e1['n']}", "—"],
+        ["Passes", f"{e1['cheap_pass']} / {e1['n']}", f"{e1['strong_pass']} / {e1['n']}", "—"],
         ["token", f"{e1['cheap_tok']:,}", f"{e1['strong_tok']:,}", "—"],
-        ["成本", money(e1["cheap_cost"]), money(e1["strong_cost"]),
+        ["Cost", money(e1["cheap_cost"]), money(e1["strong_cost"]),
          f"{e1['strong_cost'] / e1['cheap_cost']:.1f}×" if e1["cheap_cost"] else "—"],
     ]
 
@@ -83,11 +83,11 @@ def build() -> str:
         pass_n = e2["per_task"][key]["pass"]
         n = e2["per_task"][key]["n"]
         e2_rows.append([f"{task} · {arm}", f"{pass_n} / {n}", "", ""])
-    e2_rows.append(["合计（30 次）", f"{e2['cheap_pass']} / {e2['cheap_n']}",
+    e2_rows.append(["Total (30 runs)", f"{e2['cheap_pass']} / {e2['cheap_n']}",
                     f"{e2['strong_pass']} / {e2['strong_n']}",
                     f"{e2['strong_cost'] / e2['cheap_cost']:.1f}×" if e2["cheap_cost"] else "—"])
     # 第二批 70 次与第一批合并成 100 次 ——「样本更大后结论有没有变」也要能一眼看到
-    e2_rows.append(["**再加 70 次后合计**", f"**{merged['cheap_pass']} / {merged['cheap_n']}**",
+    e2_rows.append(["**Total after 70 more runs**", f"**{merged['cheap_pass']} / {merged['cheap_n']}**",
                     f"**{merged['strong_pass']} / {merged['strong_n']}**",
                     f"**{merged['strong_cost'] / merged['cheap_cost']:.1f}×**" if merged["cheap_cost"] else "—"])
 
@@ -95,74 +95,74 @@ def build() -> str:
     for key in sorted(e3["per_task"]):
         task, arm = key.split("/")
         e3_rows.append([f"{task} · {arm}", f"{e3['per_task'][key]['pass']} / {e3['per_task'][key]['n']}", "", ""])
-    e3_rows.append(["合计", f"{e3['cheap_pass']} / {e3['cheap_n']}",
+    e3_rows.append(["Total", f"{e3['cheap_pass']} / {e3['cheap_n']}",
                     f"{e3['strong_pass']} / {e3['strong_n']}",
                     f"{e3['strong_cost'] / e3['cheap_cost']:.1f}×" if e3["cheap_cost"] else "—"])
 
     exps = "\n".join([
         experiment(
-            eid="e1", title="实验 1 · 读文件、报事实",
-            question="同一道「必须用工具才能答」的仓内事实题，便宜档答得对吗？",
-            method="唯一 token 的行号 20 条 + 某文件 `pub fn ` 出现次数 9 条，两档同题同 prompt，"
-                   "答案由本地算出、判据是「答案里必须出现那个串」。",
-            judge="本地计算的真值字符串命中",
+            eid="e1", title="Experiment 1 · Read a file, state a fact",
+            question="On in-repo fact questions that require a tool to answer, does the cheap tier get them right?",
+            method="20 line-number questions for a unique token + 9 count questions for `pub fn ` in a file; both tiers get the same prompt; "
+                   "the answer is computed locally and the criterion is that the exact string must appear.",
+            judge="Exact match with the locally computed ground-truth string",
             rows=e1_rows,
-            result=f"便宜档 {e1['cheap_pass']}/{e1['n']}，强档 {e1['strong_pass']}/{e1['n']}；"
-                   f"没有一条因无正文而失败（失败调用 {e1.get('errors', 0)} 次）。",
+            result=f"Cheap tier {e1['cheap_pass']}/{e1['n']}, strong tier {e1['strong_pass']}/{e1['n']}; "
+                   f"none failed for an empty answer ({e1.get('errors', 0)} failed calls).",
             source="e1-facts-29.json",
             command="python3 docs/strategy/experiments/tau30.py",
-            caveat="题面模板化（行号 / 次数）比真实需求容易；只测两档；n=29 仍小。"),
+            caveat="Template questions (line numbers / counts) are easier than real requests; only two tiers tested; n=29 is still small."),
         experiment(
-            eid="e2", title="实验 2 · 多步任务（改完必须过判据）",
-            question="要写、要跑、要看错再改的任务，一次做对的比例是多少？",
-            method="5 个任务 × 2 档 × 3 轮 = 30 次；每次在独立副本里跑，判据是可执行命令"
-                   "（`rustc --test`、`--selftest` 出 PASS、`--json` 可解析、改名后编译且自测仍绿）。",
-            judge="可执行命令的退出码与输出",
+            eid="e2", title="Experiment 2 · Multi-step tasks (the edit must pass gates)",
+            question="For tasks that require writing, running and fixing from errors, what share pass on one attempt?",
+            method="5 tasks × 2 tiers × 3 rounds = 30 runs; each runs in an independent copy and the criterion is an executable command "
+                   "(`rustc --test`, `--selftest` prints PASS, `--json` parses, the rename compiles and self-tests stay green).",
+            judge="Exit code and output of an executable command",
             rows=e2_rows,
-            result=(f"100 次合计：便宜档 {merged['cheap_pass']}/{merged['cheap_n']}，"
-                    f"强档 {merged['strong_pass']}/{merged['strong_n']} —— 差 "
-                    f"{abs(merged['strong_pass'] - merged['cheap_pass'])} 次，成本差 "
-                    f"{merged['strong_cost'] / merged['cheap_cost']:.1f}×。"
-                    f"样本从 30 加到 100，结论没有翻。") if merged["cheap_cost"] else "",
+            result=(f"100 runs combined: cheap tier {merged['cheap_pass']}/{merged['cheap_n']}, "
+                    f"strong tier {merged['strong_pass']}/{merged['strong_n']} — a gap of "
+                    f"{abs(merged['strong_pass'] - merged['cheap_pass'])} passes at "
+                    f"{merged['strong_cost'] / merged['cheap_cost']:.1f}× the cost. "
+                    f"Going from 30 to 100 runs did not flip the conclusion.") if merged["cheap_cost"] else "",
             source="e2b-multistep-70.json",
             command="TAU_ROUNDS=3 python3 docs/strategy/experiments/tau_tasks.py",
-            caveat="同一任务有方差（同一题一轮过、一轮不过），所以报的是「通过次数 / 尝试次数」，"
-                   "不是一次性比例；n=30 分到每个任务只有 3 次。"),
+            caveat="The same task has variance (pass one round, fail the next), so we report passes / attempts, "
+                   "not a one-shot rate; n=30 gives only 3 runs per task."),
         experiment(
-            eid="e3", title="实验 3 · 精准定位 / 跨文件一致",
-            question="「找出被改动的那一处」和「跨三个文件保持一致」，贵的档位更稳吗？",
-            method="植入可机判的坏法（取首个变更文件改成取最后一个、条件写窄、跨 3 文件改名），"
-                   "两档同题；每次运行独立副本 + 独立网关 key。",
-            judge="`--selftest` PASS + 旧名不存在 + 引用方自测仍 0",
+            eid="e3", title="Experiment 3 · Precise localization / cross-file consistency",
+            question="When finding the one changed spot and keeping three files consistent, is the expensive tier more reliable?",
+            method="Inject machine-checkable faults (take the last changed file instead of the first, narrow a condition, rename across 3 files); "
+                   "both tiers get the same task; each run uses an independent copy and gateway key.",
+            judge="`--selftest` PASS + old name absent + self-tests of referencing modules still 0 failures",
             rows=e3_rows,
-            result=f"便宜档 {e3['cheap_pass']}/{e3['cheap_n']}，强档 {e3['strong_pass']}/{e3['strong_n']}，"
-                   f"成本差 {e3['strong_cost'] / e3['cheap_cost']:.1f}×。" if e3["cheap_cost"] else "",
+            result=f"Cheap tier {e3['cheap_pass']}/{e3['cheap_n']}, strong tier {e3['strong_pass']}/{e3['strong_n']}, "
+                   f"cost gap {e3['strong_cost'] / e3['cheap_cost']:.1f}×." if e3["cheap_cost"] else "",
             source="e3-rename-12.json",
             command="TAU_ONLY=rename,cross_rename TAU_ROUNDS=3 python3 docs/strategy/experiments/tau_tasks.py",
-            caveat="这一轮最初跑出「两档全灭」是**测量错误**（30 次共用一条网关 key，整簇无回执且文件没改）；"
-                   "改成每次一条新 key 后同一任务可达。纠正过程写在仓库的 `docs/strategy/tau-experiment-2-2026-12-19.md` 里。"),
+            caveat="The first run of this experiment reported both tiers wiped out — that was a **measurement error** (30 runs shared one gateway key, the cluster got no response and files never changed); "
+                   "with a fresh key per run the same task is solvable. The correction is written in `docs/strategy/tau-experiment-2-2026-12-19.md`."),
     ])
 
     return f"""<!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>成本与通过率的可复算证据 · neox智能体 · 门证</title>
-<meta name="description" content="neox 在自有真任务上的档位对照：多少次、多少钱、多少次通过，每个数字都能点回原始结果并自己重跑。">
+<title>Recomputable evidence: tier, cost and pass rate · neox · GateProof</title>
+<meta name="description" content="Cheap vs. strong model tiers on real in-repo tasks: how many runs, how much cost, how many passed. Every number links back to the raw JSON and can be re-run.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://neox.loc.cc/evidence/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="neox智能体 · 门证">
+<meta property="og:site_name" content="neox · GateProof">
 <meta property="og:url" content="https://neox.loc.cc/evidence/">
-<meta property="og:title" content="成本与通过率的可复算证据 · neox智能体 · 门证">
-<meta property="og:description" content="每个数字都能点回原始 JSON 并自己重跑。">
+<meta property="og:title" content="Recomputable evidence: tier, cost and pass rate · neox · GateProof">
+<meta property="og:description" content="Every number links back to the raw JSON and can be re-run.">
 <meta property="og:image" content="https://neox.loc.cc/github-social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"WebPage","name":"成本与通过率的可复算证据","url":"https://neox.loc.cc/evidence/","isPartOf":{{"@id":"https://neox.loc.cc/#website"}},"about":{{"@id":"https://neox.loc.cc/#service"}}}}
+{{"@context":"https://schema.org","@type":"WebPage","name":"Recomputable evidence: tier, cost and pass rate","url":"https://neox.loc.cc/evidence/","isPartOf":{{"@id":"https://neox.loc.cc/#website"}},"about":{{"@id":"https://neox.loc.cc/#service"}}}}
 </script>
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
   :root {{ --bg:#080808; --panel:#111; --line:#222; --ink:#ececec; --dim:#9a9a9a; --gold:#D6AC58; }}
   * {{ box-sizing:border-box; }}
@@ -193,40 +193,40 @@ def build() -> str:
 </head>
 <body>
 <div class="wrap">
-  <h1><em>贵 2–7 倍</em>的模型档位，在我们的真任务上<br>没有带来可观察的通过率提升</h1>
-  <p class="lede">下面三张表的每个数字都由 <code>data/experiments/*.json</code> 算出来，并且链回那个文件；
-     判据是可执行命令或本地算出的真值，不是「我看了一遍觉得挺好」。你可以自己重跑。</p>
+  <h1><em>2–7× more expensive</em> model tiers showed no observable pass-rate gain<br>on our real tasks</h1>
+  <p class="lede">Every number in the three tables below is computed from <code>data/experiments/*.json</code> and links back to that file;
+     the criterion is an executable command or a locally computed ground truth, not "I read it and it looked fine". You can re-run it yourself.</p>
 
   <div class="top">
-    <p style="margin:0 0 8px"><b>结论先写清楚</b></p>
+    <p style="margin:0 0 8px"><b>Bottom line first</b></p>
     <p style="margin:0;color:#cfcfcf;font-size:14.5px">
-      三组实验里，便宜档与强档的通过次数分别差 0–1 次（合计 n=71），而成本差 2×–6.9×。
-      这不是「越便宜越好」的证明 —— 是「档位不是主要变量」的证明：
-      我们遇到的失败里，最大的单一来源是 <b>harness 自身的缺陷</b>，
-      而不是模型不够聪明。四条实测缺陷（步预算算错、沙箱没有工具链、改不了已有文件、长跑共用一条网关 key）
-      都已修，并写进仓库的技术笔记。
+      Across the three experiments, cheap and strong tiers differ by 0–1 passes (n=71 combined) while costing 2×–6.9× more.
+      This is not proof that "cheaper is always better" — it is proof that the tier is not the main variable:
+      the single largest source of failures we hit was <b>defects in the harness itself</b>,
+      not the model being insufficiently smart. Four measured defects (miscalculated step budget, sandbox missing the toolchain, could not edit existing files, one shared gateway key for long runs)
+      have all been fixed and written up in the repo's technical notes.
     </p>
   </div>
 
   <section class="exp" id="sample">
-    <h2>样例证据包 · 一条命令产出五份文件</h2>
-    <p class="q">不需要网络、API key 或常驻服务：一条离线 demo 就能生成可校验的证据目录。</p>
+    <h2>Sample evidence bundle · one command, five files</h2>
+    <p class="q">No network, API key or background service needed: one offline demo produces a verifiable evidence directory.</p>
     <dl class="meta">
-      <dt>生成</dt><dd><code>neox demo --headless --out evidence/sample</code></dd>
-      <dt>校验</dt><dd><code>neox evidence --verify evidence/sample</code></dd>
-      <dt>文件</dt><dd><a href="./sample/manifest.json">manifest.json</a> · <a href="./sample/events.jsonl">events.jsonl</a> · <a href="./sample/diff.patch">diff.patch</a> · <a href="./sample/checks.txt">checks.txt</a> · <a href="./sample/README.md">README.md</a></dd>
+      <dt>Generate</dt><dd><code>neox demo --headless --out evidence/sample</code></dd>
+      <dt>Verify</dt><dd><code>neox evidence --verify evidence/sample</code></dd>
+      <dt>Files</dt><dd><a href="./sample/manifest.json">manifest.json</a> · <a href="./sample/events.jsonl">events.jsonl</a> · <a href="./sample/diff.patch">diff.patch</a> · <a href="./sample/checks.txt">checks.txt</a> · <a href="./sample/README.md">README.md</a></dd>
     </dl>
-    <p class="result">manifest.json 记录每个文件的 SHA-256；解析器重算后逐项比对，任何字节变化都会让校验失败。</p>
-    <p class="caveat"><b>边界：</b>这是离线演示包，证明的是「证据格式与校验路径可复现」，不代表某个真实会话的完整上下文。</p>
+    <p class="result">manifest.json records the SHA-256 of every file; the parser recomputes each hash and compares it item by item, so any changed byte fails verification.</p>
+    <p class="caveat"><b>Boundary:</b> this is an offline demo bundle. It proves the evidence format and verification path are reproducible, not that it captures a full real session.</p>
   </section>
 
   {exps}
 
   <footer>
-  <p><a href="../">← neox智能体 · 门证</a> · <a href="../#pricing">价格</a> · <a href="../#contact">联系</a></p>
-    <p>口径与自我纠错都写在仓库：<code>docs/strategy/tau-experiment-1-2026-12-19.md</code>、
-       <code>docs/strategy/tau-experiment-2-2026-12-19.md</code>（含一次把自己的测量错误当成模型结论的纠正记录）。</p>
-    <p>本页不含源码，只含结果与复跑方式。有问题或想复现：<a href="mailto:ruoxigod@icloud.com?subject=neox%20证据页">写信给我</a>。</p>
+  <p><a href="../">← neox · GateProof</a> · <a href="../#pricing">Pricing</a> · <a href="../#contact">Contact</a></p>
+    <p>Methodology and self-corrections are written up in the repo: <code>docs/strategy/tau-experiment-1-2026-12-19.md</code>,
+       <code>docs/strategy/tau-experiment-2-2026-12-19.md</code> (including a correction where our own measurement error was mistaken for a model conclusion).</p>
+    <p>This page contains no source code, only results and how to re-run them. Questions or want to reproduce: <a href="mailto:ruoxigod@icloud.com?subject=neox%20evidence">write to me</a>.</p>
   </footer>
 </div>
 </body>
@@ -243,12 +243,12 @@ def main() -> int:
         # 否则手改过的数字会长期挂在公开页上，而 JSON 早已不是它描述的现实。
         have = OUT.read_text(encoding="utf-8") if OUT.is_file() else ""
         if have != html:
-            print("FAIL：evidence/index.html 与 data/experiments/*.json 不一致 ⇒ 重跑 tools/build_evidence.py")
+            print("FAIL: evidence/index.html does not match data/experiments/*.json; re-run tools/build_evidence.py")
             return 1
-        print("PASS：证据页与原始 JSON 一致")
+        print("PASS: evidence page matches the raw JSON")
         return 0
     OUT.write_text(html, encoding="utf-8")
-    print(f"写出 {OUT.relative_to(ROOT)}（{len(html)} 字节）")
+    print(f"wrote {OUT.relative_to(ROOT)} ({len(html)} bytes)")
     return 0
 
 
