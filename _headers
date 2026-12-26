@@ -1,3 +1,0 @@
-# Versioned asset policy: always revalidate the shared JS entry so HTML/JS cannot skew across deploys.
-/assets/site.js
-  Cache-Control: public, max-age=0, must-revalidate

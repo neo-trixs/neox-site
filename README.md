@@ -2,7 +2,7 @@
 
 Static site for **neox** / **GateProof** (v0.35.0): a recomputable delivery-gates
 audit, sold in three fixed-scope tiers. No framework, no build step for the landing
-page: plain HTML, one shared stylesheet, one deferred script.
+page: plain HTML, inline critical CSS, and a small inline script at the end of each page (no extra request).
 
 | Path | Content |
 |------|---------|
@@ -10,7 +10,7 @@ page: plain HTML, one shared stylesheet, one deferred script.
 | `zh/index.html` | Chinese homepage (`hreflang="zh-CN"`) |
 | `evidence/index.html` | English evidence page rendered from `data/experiments/*.json` |
 | `zh/evidence/index.html` | Chinese evidence page |
-| `assets/site.js` | Language-aware UI: plan selection, attribution, visit counters, feedback widget, form submit |
+| inline `<script id="site-js">` in `index.html` / `zh/index.html` | Language-aware UI: plan selection, attribution, visit counters, feedback widget, form submit. Kept identical in both pages. |
 | `cloudflare/` | Cloudflare Worker API (`/api/visit`, `/api/event`, `/api/message`, `/api/feedback`, `/api/stats`, `/health`) + D1 schema |
 | `llms.txt`, `sitemap.xml`, `robots.txt` | Crawler surfaces |
 | `starmap.html` | Capability star map (archived interactive visualisation) |
