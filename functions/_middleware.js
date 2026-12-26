@@ -1,7 +1,7 @@
 // Edge cache for homepage documents and static assets.
 // The cache key carries the deployment commit so a new deploy never reuses an old build.
 const DOCS = new Set(['/', '/index.html', '/zh/', '/zh/index.html', '/zh']);
-const CACHE_VERSION = '2026-12-26.1';
+const CACHE_VERSION = '2026-12-26.2';
 const CLIENT_DOC = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400';
 const CLIENT_ASSET = 'public, max-age=300, s-maxage=31536000, stale-while-revalidate=604800';
 const isAsset = path => path.startsWith('/assets/') || /\.(?:css|js|svg|png|ico|webmanifest|woff2?)$/i.test(path);
