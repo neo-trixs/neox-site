@@ -51,8 +51,8 @@ before(async () => {
   const inject = (h, src) => h.replace(src, `<script>window.NEOX_API_BASE=${JSON.stringify(mockUrl)}</script>${src}`);
   srv = await serve(REPO, {
     virtual: {
-      '/__t_zh.html': inject(zh, '<script src="/assets/site.js" defer></script>'),
-      '/__t_en.html': inject(en, '<script src="assets/site.js" defer></script>'),
+      '/__t_zh.html': inject(zh, '<script src="/assets/site.js?v=20261226" defer></script>'),
+      '/__t_en.html': inject(en, '<script src="assets/site.js?v=20261226" defer></script>'),
     },
   });
   if (chromePath()) browser = await launch();
