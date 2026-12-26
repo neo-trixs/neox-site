@@ -1,7 +1,8 @@
 // Edge cache for homepage documents and static assets.
 // The cache key carries the deployment commit so a new deploy never reuses an old build.
 const DOCS = new Set(['/', '/index.html', '/zh/', '/zh/index.html', '/zh']);
-const CLIENT_DOC = 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=604800';
+const CACHE_VERSION = '2026-12-26.1';
+const CLIENT_DOC = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400';
 const CLIENT_ASSET = 'public, max-age=300, s-maxage=31536000, stale-while-revalidate=604800';
 const isAsset = path => path.startsWith('/assets/') || /\.(?:css|js|svg|png|ico|webmanifest|woff2?)$/i.test(path);
 
@@ -14,7 +15,7 @@ export async function onRequest(context) {
   if (!doc && !isAsset(url.pathname)) return next();
   if (!('caches' in globalThis) || !caches.default) return next();
 
-  const version = env.CF_PAGES_COMMIT_SHA || env.CF_PAGES_BRANCH || 'live';
+  const version = (env.CF_PAGES_COMMIT_SHA || env.CF_PAGES_BRANCH || 'live') + '-' + CACHE_VERSION;
   const key = new Request(url.origin + url.pathname + '?__deploy=' + encodeURIComponent(version), { method: 'GET' });
   const cache = caches.default;
   try {
@@ -39,7 +40,7 @@ export async function onRequest(context) {
     const out = new Response(request.method === 'HEAD' ? null : res.body, { status: 200, statusText: res.statusText, headers });
     if (request.method === 'GET') {
       const cacheHeaders = new Headers(headers);
-      cacheHeaders.set('Cache-Control', 'public, max-age=31536000, immutable');
+      cacheHeaders.set('Cache-Control', doc ? 'public, max-age=3600' : 'public, max-age=31536000, immutable');
       const cached = new Response(out.clone().body, { status: 200, statusText: res.statusText, headers: cacheHeaders });
       const put = cache.put(key, cached).catch(() => {});
       if (context.waitUntil) context.waitUntil(put);
