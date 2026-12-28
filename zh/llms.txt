@@ -31,13 +31,13 @@ Contact: ruoxigod@icloud.com
 - 如果结论是 no-go 会怎样？ 你保留书面结论与证据，不承诺落地，无需再付任何费用。
 - 凭什么相信页面上的数字？ 每个数字都链接回可重跑的产物或命令；若你的运行结果与页面不一致，以你的结果为准。
 
-## 可复算的现状事实（2026-12-25，Neo 主仓）
+## 可复算的现状事实（2026-12-28，Neo 主仓）
 
-- 版本：neox 0.35.0
-- 快速门：`make -s gates-fast` → 名录 231 道，实跑 194 道全绿（红 0），4 道缺环境未判定，33 道登记跳过；约 3.2 秒
-- /api 端点：47 条，位于 crates/neo-neox-cli/src/serve_opencode.rs
-- 测试：`cargo test --locked -p neo-neox-cli` → 最近记录 287 通过 / 287（2026-12-21）
-- 证据页：https://neox.loc.cc/evidence/ （每个数字可点回 data/experiments/*.json）
+- 版本：neox 20261227.1214.0
+- 门：全登记 397 道；`make -s gates-fast` → fast 名录 102 道：65 判 0 红 / 4 缺环境未判 / 33 登记跳过；约 1.3 秒
+- /api 端点：49 条，位于 crates/neo-neox-cli/src/serve_opencode.rs
+- 测试：`cargo test --locked -p neo-neox-cli` → 最近记录 366 通过 / 1 失败 / 2 忽略（2026-12-28）
+- 证据页：https://neox.loc.cc/evidence/ （原始数据由 https://api.neox.loc.cc/data/experiments/*.json 提供）
 
 ## 边界（没做到的，先写清楚）
 

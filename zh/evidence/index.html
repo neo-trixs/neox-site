@@ -49,7 +49,7 @@
 <body>
 <div class="wrap">
   <h1><em>贵 2–7 倍</em>的模型档位，在我们的真任务上<br>没有带来可观察的通过率提升</h1>
-  <p class="lede">下面三张表的每个数字都由 <code>data/experiments/*.json</code> 算出来，并且链回那个文件；
+  <p class="lede">下面三张表的每个数字都由 <code>data/experiments/*.json</code>（只读发布于 <code>https://api.neox.loc.cc/data/experiments/</code>）算出来，并且链回那个文件；
      判据是可执行命令或本地算出的真值，不是「我看了一遍觉得挺好」。你可以自己重跑。</p>
 
   <div class="top">
@@ -83,7 +83,7 @@
     <dt>怎么测</dt><dd>唯一 token 的行号 20 条 + 某文件 `pub fn ` 出现次数 9 条，两档同题同 prompt，答案由本地算出、判据是「答案里必须出现那个串」。</dd>
     <dt>判据</dt><dd>本地计算的真值字符串命中</dd>
     <dt>复跑</dt><dd><code>python3 docs/strategy/experiments/tau30.py</code></dd>
-    <dt>原始数据</dt><dd><a href="../../data/experiments/e1-facts-29.json">e1-facts-29.json</a>（页面上每个数字都可点回这里）</dd>
+    <dt>原始数据</dt><dd><a href="https://api.neox.loc.cc/data/experiments/e1-facts-29.json">e1-facts-29.json</a>（页面上每个数字都可点回这里）</dd>
   </dl>
   <div class="tw"><table><thead><tr><th>口径</th><th>便宜档</th><th>强档</th><th>成本比</th></tr></thead><tbody><tr><td>通过次数</td><td>29 / 29</td><td>28 / 29</td><td>—</td></tr><tr><td>token</td><td>772,327</td><td>810,320</td><td>—</td></tr><tr><td>成本</td><td>$0.0148</td><td>$0.0671</td><td>4.5×</td></tr></tbody></table></div>
   <p class="result">便宜档 29/29，强档 28/29；没有一条因无正文而失败（失败调用 0 次）。</p>
@@ -97,7 +97,7 @@
     <dt>怎么测</dt><dd>5 个任务 × 2 档 × 3 轮 = 30 次；每次在独立副本里跑，判据是可执行命令（`rustc --test`、`--selftest` 出 PASS、`--json` 可解析、改名后编译且自测仍绿）。</dd>
     <dt>判据</dt><dd>可执行命令的退出码与输出</dd>
     <dt>复跑</dt><dd><code>TAU_ROUNDS=3 python3 docs/strategy/experiments/tau_tasks.py</code></dd>
-    <dt>原始数据</dt><dd><a href="../../data/experiments/e2b-multistep-70.json">e2b-multistep-70.json</a>（页面上每个数字都可点回这里）</dd>
+    <dt>原始数据</dt><dd><a href="https://api.neox.loc.cc/data/experiments/e2b-multistep-70.json">e2b-multistep-70.json</a>（页面上每个数字都可点回这里）</dd>
   </dl>
   <div class="tw"><table><thead><tr><th>口径</th><th>便宜档</th><th>强档</th><th>成本比</th></tr></thead><tbody><tr><td>add_flag · cheap</td><td>2 / 3</td><td></td><td></td></tr><tr><td>add_flag · strong</td><td>0 / 3</td><td></td><td></td></tr><tr><td>fix_bug · cheap</td><td>0 / 3</td><td></td><td></td></tr><tr><td>fix_bug · strong</td><td>2 / 3</td><td></td><td></td></tr><tr><td>new_script · cheap</td><td>3 / 3</td><td></td><td></td></tr><tr><td>new_script · strong</td><td>3 / 3</td><td></td><td></td></tr><tr><td>rename · cheap</td><td>0 / 3</td><td></td><td></td></tr><tr><td>rename · strong</td><td>1 / 3</td><td></td><td></td></tr><tr><td>rust_new · cheap</td><td>3 / 3</td><td></td><td></td></tr><tr><td>rust_new · strong</td><td>3 / 3</td><td></td><td></td></tr><tr><td>合计（30 次）</td><td>8 / 15</td><td>9 / 15</td><td>6.2×</td></tr><tr><td>**再加 70 次后合计**</td><td>**34 / 50**</td><td>**32 / 50**</td><td>**5.8×**</td></tr></tbody></table></div>
   <p class="result">100 次合计：便宜档 34/50，强档 32/50 —— 差 2 次，成本差 5.8×。样本从 30 加到 100，结论没有翻。</p>
@@ -111,7 +111,7 @@
     <dt>怎么测</dt><dd>植入可机判的坏法（取首个变更文件改成取最后一个、条件写窄、跨 3 文件改名），两档同题；每次运行独立副本 + 独立网关 key。</dd>
     <dt>判据</dt><dd>`--selftest` PASS + 旧名不存在 + 引用方自测仍 0</dd>
     <dt>复跑</dt><dd><code>TAU_ONLY=rename,cross_rename TAU_ROUNDS=3 python3 docs/strategy/experiments/tau_tasks.py</code></dd>
-    <dt>原始数据</dt><dd><a href="../../data/experiments/e3-rename-12.json">e3-rename-12.json</a>（页面上每个数字都可点回这里）</dd>
+    <dt>原始数据</dt><dd><a href="https://api.neox.loc.cc/data/experiments/e3-rename-12.json">e3-rename-12.json</a>（页面上每个数字都可点回这里）</dd>
   </dl>
   <div class="tw"><table><thead><tr><th>口径</th><th>便宜档</th><th>强档</th><th>成本比</th></tr></thead><tbody><tr><td>cross_rename · cheap</td><td>2 / 3</td><td></td><td></td></tr><tr><td>cross_rename · strong</td><td>1 / 3</td><td></td><td></td></tr><tr><td>rename · cheap</td><td>2 / 3</td><td></td><td></td></tr><tr><td>rename · strong</td><td>2 / 3</td><td></td><td></td></tr><tr><td>合计</td><td>4 / 6</td><td>3 / 6</td><td>6.9×</td></tr></tbody></table></div>
   <p class="result">便宜档 4/6，强档 3/6，成本差 6.9×。</p>

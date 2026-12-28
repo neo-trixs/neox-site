@@ -541,6 +541,66 @@ test('GET /api/pulse requires admin token and returns stored snapshots', async (
   assert.deepEqual(sel.params, [5]);
 });
 
+test('GET /data/evidence.json serves published row with ETag and CORS', async () => {
+  const sha = 'a'.repeat(64);
+  const db = makeDB((sql) => {
+    if (/SELECT content_type, body, sha256, updated_at FROM site_data WHERE key = \?/.test(sql)) {
+      return { content_type: 'application/json; charset=utf-8', body: '{"latest":{}}', sha256: sha, updated_at: '2026-12-28 13:00:00' };
+    }
+  });
+  const res = await worker.fetch(new Request('https://api.test/data/evidence.json', { headers: { Origin: ORIGIN } }), { DB: db }, makeCtx());
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('Content-Type'), 'application/json; charset=utf-8');
+  assert.equal(res.headers.get('ETag'), `"${sha}"`);
+  assert.equal(res.headers.get('Access-Control-Allow-Origin'), ORIGIN);
+  assert.equal(await res.text(), '{"latest":{}}');
+  const sel = db.calls.find((c) => /FROM site_data WHERE key = \?/.test(c.sql));
+  assert.deepEqual(sel.params, ['evidence.json']);
+
+  const cached = await worker.fetch(
+    new Request('https://api.test/data/evidence.json', { headers: { Origin: ORIGIN, 'If-None-Match': `"${sha}"` } }),
+    { DB: db },
+    makeCtx(),
+  );
+  assert.equal(cached.status, 304);
+});
+
+test('GET /data/experiments/<name>.json serves published experiment rows', async () => {
+  const db = makeDB((sql) => {
+    if (/FROM site_data WHERE key = \?/.test(sql)) {
+      return { content_type: 'application/json; charset=utf-8', body: '{"ok":true}', sha256: 'b'.repeat(64), updated_at: '2026-12-28 13:00:00' };
+    }
+  });
+  const res = await worker.fetch(new Request('https://api.test/data/experiments/e1-facts-29.json'), { DB: db }, makeCtx());
+  assert.equal(res.status, 200);
+  const sel = db.calls.find((c) => /FROM site_data WHERE key = \?/.test(c.sql));
+  assert.deepEqual(sel.params, ['experiments/e1-facts-29.json']);
+});
+
+test('data routes reject unpublished keys and missing rows', async () => {
+  const db = makeDB();
+  for (const path of ['/data/secret.txt', '/data/experiments/../x.json', '/data/experiments/%2e%2e%2fx.json', '/data/other.json']) {
+    const res = await worker.fetch(new Request('https://api.test' + path), { DB: db }, makeCtx());
+    assert.equal(res.status, 404, path);
+  }
+  const missing = await worker.fetch(new Request('https://api.test/data/evidence.json'), { DB: db }, makeCtx());
+  assert.equal(missing.status, 404);
+});
+
+test('GET /data lists published objects without bodies', async () => {
+  const db = makeDB((sql) => {
+    if (/SELECT key, content_type, sha256, updated_at FROM site_data ORDER BY key/.test(sql)) {
+      return { results: [{ key: 'evidence.json', content_type: 'application/json', sha256: 'a'.repeat(64), updated_at: '2026-12-28 13:00:00' }] };
+    }
+  });
+  const res = await worker.fetch(new Request('https://api.test/data'), { DB: db }, makeCtx());
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.objects.length, 1);
+  assert.equal(body.objects[0].key, 'evidence.json');
+});
+
 test('scheduled handler writes a daily pulse snapshot', async () => {
   const db = makeDB();
   await worker.scheduled({ cron: '17 1 * * *' }, { DB: db });

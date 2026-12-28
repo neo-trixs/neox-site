@@ -49,7 +49,7 @@
 <body>
 <div class="wrap">
   <h1><em>2–7× more expensive</em> model tiers showed no observable pass-rate gain<br>on our real tasks</h1>
-  <p class="lede">Every number in the three tables below is computed from <code>data/experiments/*.json</code> and links back to that file;
+  <p class="lede">Every number in the three tables below is computed from <code>data/experiments/*.json</code> (published read-only at <code>https://api.neox.loc.cc/data/experiments/</code>) and links back to that file;
      the criterion is an executable command or a locally computed ground truth, not "I read it and it looked fine". You can re-run it yourself.</p>
 
   <div class="top">
@@ -83,7 +83,7 @@
     <dt>How measured</dt><dd>20 line-number questions for a unique token + 9 count questions for `pub fn ` in a file; both tiers get the same prompt; the answer is computed locally and the criterion is that the exact string must appear.</dd>
     <dt>Criterion</dt><dd>Exact match with the locally computed ground-truth string</dd>
     <dt>Re-run</dt><dd><code>python3 docs/strategy/experiments/tau30.py</code></dd>
-    <dt>Raw data</dt><dd><a href="../data/experiments/e1-facts-29.json">e1-facts-29.json</a> (every number on this page links back here)</dd>
+    <dt>Raw data</dt><dd><a href="https://api.neox.loc.cc/data/experiments/e1-facts-29.json">e1-facts-29.json</a> (every number on this page links back here)</dd>
   </dl>
   <div class="tw"><table><thead><tr><th>Case</th><th>Cheap tier</th><th>Strong tier</th><th>Cost ratio</th></tr></thead><tbody><tr><td>Passes</td><td>29 / 29</td><td>28 / 29</td><td>—</td></tr><tr><td>token</td><td>772,327</td><td>810,320</td><td>—</td></tr><tr><td>Cost</td><td>$0.0148</td><td>$0.0671</td><td>4.5×</td></tr></tbody></table></div>
   <p class="result">Cheap tier 29/29, strong tier 28/29; none failed for an empty answer (0 failed calls).</p>
@@ -97,7 +97,7 @@
     <dt>How measured</dt><dd>5 tasks × 2 tiers × 3 rounds = 30 runs; each runs in an independent copy and the criterion is an executable command (`rustc --test`, `--selftest` prints PASS, `--json` parses, the rename compiles and self-tests stay green).</dd>
     <dt>Criterion</dt><dd>Exit code and output of an executable command</dd>
     <dt>Re-run</dt><dd><code>TAU_ROUNDS=3 python3 docs/strategy/experiments/tau_tasks.py</code></dd>
-    <dt>Raw data</dt><dd><a href="../data/experiments/e2b-multistep-70.json">e2b-multistep-70.json</a> (every number on this page links back here)</dd>
+    <dt>Raw data</dt><dd><a href="https://api.neox.loc.cc/data/experiments/e2b-multistep-70.json">e2b-multistep-70.json</a> (every number on this page links back here)</dd>
   </dl>
   <div class="tw"><table><thead><tr><th>Case</th><th>Cheap tier</th><th>Strong tier</th><th>Cost ratio</th></tr></thead><tbody><tr><td>add_flag · cheap</td><td>2 / 3</td><td></td><td></td></tr><tr><td>add_flag · strong</td><td>0 / 3</td><td></td><td></td></tr><tr><td>fix_bug · cheap</td><td>0 / 3</td><td></td><td></td></tr><tr><td>fix_bug · strong</td><td>2 / 3</td><td></td><td></td></tr><tr><td>new_script · cheap</td><td>3 / 3</td><td></td><td></td></tr><tr><td>new_script · strong</td><td>3 / 3</td><td></td><td></td></tr><tr><td>rename · cheap</td><td>0 / 3</td><td></td><td></td></tr><tr><td>rename · strong</td><td>1 / 3</td><td></td><td></td></tr><tr><td>rust_new · cheap</td><td>3 / 3</td><td></td><td></td></tr><tr><td>rust_new · strong</td><td>3 / 3</td><td></td><td></td></tr><tr><td>Total (30 runs)</td><td>8 / 15</td><td>9 / 15</td><td>6.2×</td></tr><tr><td>**Total after 70 more runs**</td><td>**34 / 50**</td><td>**32 / 50**</td><td>**5.8×**</td></tr></tbody></table></div>
   <p class="result">100 runs combined: cheap tier 34/50, strong tier 32/50 — a gap of 2 passes at 5.8× the cost. Going from 30 to 100 runs did not flip the conclusion.</p>
@@ -111,7 +111,7 @@
     <dt>How measured</dt><dd>Inject machine-checkable faults (take the last changed file instead of the first, narrow a condition, rename across 3 files); both tiers get the same task; each run uses an independent copy and gateway key.</dd>
     <dt>Criterion</dt><dd>`--selftest` PASS + old name absent + self-tests of referencing modules still 0 failures</dd>
     <dt>Re-run</dt><dd><code>TAU_ONLY=rename,cross_rename TAU_ROUNDS=3 python3 docs/strategy/experiments/tau_tasks.py</code></dd>
-    <dt>Raw data</dt><dd><a href="../data/experiments/e3-rename-12.json">e3-rename-12.json</a> (every number on this page links back here)</dd>
+    <dt>Raw data</dt><dd><a href="https://api.neox.loc.cc/data/experiments/e3-rename-12.json">e3-rename-12.json</a> (every number on this page links back here)</dd>
   </dl>
   <div class="tw"><table><thead><tr><th>Case</th><th>Cheap tier</th><th>Strong tier</th><th>Cost ratio</th></tr></thead><tbody><tr><td>cross_rename · cheap</td><td>2 / 3</td><td></td><td></td></tr><tr><td>cross_rename · strong</td><td>1 / 3</td><td></td><td></td></tr><tr><td>rename · cheap</td><td>2 / 3</td><td></td><td></td></tr><tr><td>rename · strong</td><td>2 / 3</td><td></td><td></td></tr><tr><td>Total</td><td>4 / 6</td><td>3 / 6</td><td>6.9×</td></tr></tbody></table></div>
   <p class="result">Cheap tier 4/6, strong tier 3/6, cost gap 6.9×.</p>

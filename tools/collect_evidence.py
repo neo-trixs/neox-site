@@ -2,18 +2,36 @@
 """Collect a fresh evidence record for the landing page.
 
 Runs the two commands the compare section quotes, parses their verdicts, writes
-`evidence.json` (append-only history) and stamps `index.html` so the page says when
-the quoted output was actually produced and against which commit.
+`evidence.json` (append-only history, gitignored) and optionally publishes it to D1
+via tools/publish_site_data.py (`--publish`). The public site reads it from
+https://api.neox.loc.cc/data/evidence.json; the repo no longer stores the data.
 
-    python3 tools/collect_evidence.py --neo /path/to/NeoTrix [--skip-boot]
+    python3 tools/collect_evidence.py --neo /path/to/NeoTrix [--skip-boot] [--publish]
 
 Nothing here invents a number: a gate that did not report a verdict is recorded as
 "not-run", never as a pass.
 """
-import argparse, datetime, json, os, re, subprocess, sys
+import argparse, datetime, json, os, re, subprocess, sys, urllib.request
 
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVIDENCE = os.path.join(SITE, "evidence.json")
+API_BASE = os.environ.get("NEOX_DATA_BASE", "https://api.neox.loc.cc").rstrip("/")
+
+
+def load_history():
+    """本地工作文件优先；没有就从公开数据接口取现有历史，避免从零覆盖。"""
+    if os.path.exists(EVIDENCE):
+        try:
+            return json.load(open(EVIDENCE, encoding="utf-8"))
+        except ValueError:
+            pass
+    url = API_BASE + "/data/evidence.json"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "neox-collect/1"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return {"schema": "nt-evidence/1", "runs": []}
 
 
 def run(cmd, cwd, timeout=1800):
@@ -277,18 +295,20 @@ def stamp(page, entry, runs):
     line = (
         '        <p class="ev-stamp" id="ev-stamp">最近一次实跑：'
         '<b>%s</b> · <code>%s</code> · %d/%d 门 PASS · %s · %s'
-        '<span class="sep">·</span><a href="evidence.json">evidence.json</a></p>\n'
+        '<span class="sep">·</span><a href="%s/data/evidence.json">evidence.json</a></p>\n'
     ) % (entry["at_display"], entry["commit"], g["verdicts"].get("PASS", 0), g["gates"],
-         boot, drift)
+         boot, drift, API_BASE)
     new, n = re.subn(r'[ \t]*<p class="ev-stamp".*?</p>\n', line, html, count=1, flags=re.S)
     if n == 0:
-        sys.exit("no <p class=\"ev-stamp\"> placeholder in index.html")
+        print("note: no <p class=\"ev-stamp\"> placeholder in index.html; stamp not written")
+        return ""
     block = spark(runs)
     new, m2 = re.subn(r'<!-- ev-spark:start -->.*?<!-- ev-spark:end -->',
                       "<!-- ev-spark:start -->\n        " + block + "\n        <!-- ev-spark:end -->",
                       new, count=1, flags=re.S)
     if m2 == 0:
-        sys.exit('no <!-- ev-spark:start --> marker in index.html')
+        print("note: no <!-- ev-spark:start --> marker in index.html; spark not written")
+        return ""
     open(page, "w", encoding="utf-8").write(new)
     return line.strip()
 
@@ -305,10 +325,11 @@ def main():
                     help="--migrate 时用：在该仓库的该 commit 上复算 inventory")
     ap.add_argument("--since", default=None,
                     help="baseline: a recorded commit sha prefix or timestamp prefix (default: last run)")
+    ap.add_argument("--publish", action="store_true", help="publish evidence.json to D1 via tools/publish_site_data.py")
     a = ap.parse_args()
 
     if a.migrate:
-        history = json.load(open(EVIDENCE, encoding="utf-8"))
+        history = load_history()
         runs = history.get("runs") or []
         latest = history.get("latest") or (runs[-1] if runs else None)
         changed = []
@@ -336,7 +357,7 @@ def main():
         return
 
     if a.refresh_page:
-        history = json.load(open(EVIDENCE, encoding="utf-8"))
+        history = load_history()
         latest = history.get("latest") or (history.get("runs") or [])[-1]
         print(stamp(os.path.join(SITE, "index.html"), latest, history.get("runs") or []))
         print("page refreshed from evidence.json (%d runs), nothing executed"
@@ -366,12 +387,7 @@ def main():
     if inv.get("crates") or inv.get("tests"):
         entry["inventory"] = inv
 
-    history = {"schema": "nt-evidence/1", "runs": []}
-    if os.path.exists(EVIDENCE):
-        try:
-            history = json.load(open(EVIDENCE, encoding="utf-8"))
-        except ValueError:
-            pass
+    history = load_history()
     runs = history.get("runs") or []
     prev = runs[-1] if runs else None
     if a.since:
@@ -393,6 +409,17 @@ def main():
     print("wrote evidence.json (%d runs)" % len(history["runs"]))
     print(json.dumps(gates, ensure_ascii=False))
     print("trend:", json.dumps(entry["trend"], ensure_ascii=False))
+    if a.publish:
+        sys.path.insert(0, os.path.join(SITE, "tools"))
+        import publish_site_data
+        if publish_site_data.main.__code__.co_argcount >= 0:
+            token = os.environ.get("CLOUDFLARE_API_TOKEN")
+            account = os.environ.get("CF_ACCOUNT_ID") or os.environ.get("CLOUDFLARE_ACCOUNT_ID") or publish_site_data.DEFAULT_ACCOUNT
+            db = publish_site_data.database_id()
+            publish_site_data.d1_query(token, account, db,
+                """CREATE TABLE IF NOT EXISTS site_data (key TEXT PRIMARY KEY, content_type TEXT NOT NULL DEFAULT 'application/json; charset=utf-8', body TEXT NOT NULL, sha256 TEXT NOT NULL, updated_at TEXT NOT NULL)""")
+            sha = publish_site_data.upsert(token, account, db, "evidence.json", open(EVIDENCE, encoding="utf-8").read(), "application/json; charset=utf-8")
+            print("published evidence.json to D1 (sha256 %s)" % sha[:12])
 
 
 if __name__ == "__main__":

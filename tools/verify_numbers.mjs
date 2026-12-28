@@ -15,7 +15,7 @@ const json = process.argv.includes('--json');
 
 const problems = [];
 const summary = [];
-const ev = latestEvidence();
+const ev = await latestEvidence();
 
 // 去标签再比对：页面里的数字常被标记切开（`1.51M</div>…行 Rust`），
 // 直接对源码匹配会把**对的数字**报成缺失 —— 那是判据在骗人，不是页面有问题。
@@ -42,7 +42,7 @@ const commit = ev?.commit || '(无)';
 if (json) {
   console.log(JSON.stringify({ ok: problems.length === 0, evidence: { at, commit }, summary, problems }, null, 1));
 } else {
-  console.log(`evidence.json.latest: ${at} · commit ${commit}`);
+  console.log(`evidence (API) latest: ${at} · commit ${commit}`);
   for (const s of summary) {
     const nums = Object.entries(s.checked).map(([k, v]) => `${k} ${v}`).join(' / ');
     console.log(`  ${s.page}: ${nums || '(无数字)'}`);
@@ -52,7 +52,7 @@ if (json) {
     console.log('\nFAIL：页面数字与证据不一致 ——');
     for (const p of problems) console.log('  ✗ ' + p);
   } else {
-    console.log('\nPASS：两个页面的数字全部等于 evidence.json.latest（与本地有头门同一份判据）');
+    console.log('\nPASS：两个页面的数字全部等于证据接口的 latest（与本地有头门同一份判据）');
   }
 }
 process.exit(problems.length === 0 ? 0 : 1);

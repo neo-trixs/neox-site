@@ -26,12 +26,14 @@ jobs:
       - name: 证据本身不许太旧（>14 天 = 数字对但事实旧，那也是谎）
         run: |
           python3 - <<'PY'
-          import json, sys, datetime, pathlib
-          d = json.loads(pathlib.Path('evidence.json').read_text(encoding='utf-8'))
+          import json, sys, datetime, urllib.request
+          base = __import__('os').environ.get('NEOX_DATA_BASE', 'https://api.neox.loc.cc').rstrip('/')
+          req = urllib.request.Request(base + '/data/evidence.json', headers={'User-Agent': 'neox-site-ci/1'})
+          d = json.loads(urllib.request.urlopen(req, timeout=20).read().decode('utf-8'))
           latest = d.get('latest') or {}
           at = latest.get('at')
           if not at:
-              sys.exit('evidence.json 没有 latest.at ⇒ 无法判断时效')
+              sys.exit('证据接口没有 latest.at ⇒ 无法判断时效')
           t = datetime.datetime.fromisoformat(at)
           now = datetime.datetime.now(t.tzinfo)
           age = (now - t).days

@@ -95,7 +95,7 @@
       "@type": "SoftwareApplication",
       "@id": "https://neox.loc.cc/#neox",
       "name": "neox",
-      "softwareVersion": "0.35.0",
+      "softwareVersion": "20261227.1214.0",
       "operatingSystem": "macOS",
       "applicationCategory": "DeveloperApplication",
       "publisher": {
@@ -489,7 +489,7 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
 
 <section class="hero">
   <div class="wrap">
-    <div class="eyebrow"><span class="dot"></span>neox 0.35.0 · GateProof · one-week delivery audit</div>
+    <div class="eyebrow"><span class="dot"></span>neox 20261227.1214.0 · GateProof · one-week delivery audit</div>
     <h1>Stop paying for “done”.<br>Pay for <em>proof</em>.</h1>
     <p class="lede">
       <b>GateProof Audit</b> is a one-week, fixed-fee review of your software delivery pipeline:
@@ -535,7 +535,7 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
           <div class="d">Sessions, prompts, event streams, config, model providers, plugins… each implemented one by one;
             capabilities we lack are explicitly reported unsupported and their bits turned off, <span style="white-space:nowrap">never faked</span>.</div>
         </div>
-        <div class="v">47<small>/api endpoints</small></div>
+        <div class="v">49<small>/api endpoints</small></div>
         <pre class="cmd">grep -c '\.route("/api' crates/neo-neox-cli/src/serve_opencode.rs</pre>
       </div>
 
@@ -545,8 +545,8 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
           <div class="d">Style, index drift, truth surfaces, derived counts, commit closure, capability topology…
             every gate must distinguish pass from fail; a gate that only mentions itself in a comment is treated as a bug.</div>
         </div>
-        <div class="v">194<small>gates · ~3.2 seconds</small></div>
-        <pre class="cmd">make -s gates-fast   <b># roster 231: 194 judged, 0 red / 4 blocked by environment / 33 registered skips</b></pre>
+        <div class="v">397<small>registered gates · fast layer 65 judged in ~1.3s</small></div>
+        <pre class="cmd">make -s gates-fast   <b># fast roster 102: 65 judged, 0 red / 4 undetermined (env) / 33 registered skips; 397 registered gates total</b></pre>
       </div>
 
       <div class="read">
@@ -555,7 +555,7 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
           <div class="d">Every hop between engine and shell (service registry, random port, runtime absolutization, protocol projection) is pinned by unit tests.
             We only report passes / total — a failing test equals no test.</div>
         </div>
-        <div class="v">287<small>passed / 287 (recorded 2026-12-21)</small></div>
+        <div class="v">366<small>passed / 1 failed / 2 ignored (recorded 2026-12-28)</small></div>
         <pre class="cmd">cargo test --locked -p neo-neox-cli</pre>
       </div>
     </div>
@@ -586,7 +586,7 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
       <div class="node key">
         <div class="t">Protocol layer</div>
         <div class="n">neox serve</div>
-        <div class="x">47 /api endpoints + an SSE event stream; the token is generated automatically and unreadable means 401.</div>
+        <div class="x">49 /api endpoints + an SSE event stream; the token is generated automatically and unreadable means 401.</div>
       </div>
       <div class="arrow">→</div>
       <div class="node">
@@ -664,7 +664,7 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
       <div class="card">
         <div class="tag">Protocol layer</div>
         <h3>Usable by other programs</h3>
-        <p>47 /api endpoints are a public contract: your own scripts, dashboards and batch jobs connect to the same kernel.</p>
+        <p>49 /api endpoints are a public contract: your own scripts, dashboards and batch jobs connect to the same kernel.</p>
         <ul>
           <li><code>POST /api/session</code> → <code>/api/session/{id}/prompt</code></li>
           <li>Event stream <code>/api/event</code> (SSE)</li>
@@ -895,7 +895,7 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 21.4 12 12 21.4 2.6 12Z" fill="none" stroke="#143C56" stroke-width="1.4"/><path d="M12 7.4 16.6 12 12 16.6 7.4 12Z" fill="#B3321C"/></svg>
           neox · GateProof
         </div>
-        <div class="stamp">neox 0.35.0 · GateProof · gates before promises</div>
+        <div class="stamp">neox 20261227.1214.0 · GateProof · gates before promises</div>
         <div class="stamp" id="live-stats" hidden>
           Visits: today <b id="ls-today">-</b> · total <b id="ls-total">-</b>
           <span style="opacity:.65">· recorded by Cloudflare Workers + D1, not a static number</span>
@@ -920,7 +920,7 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
 (() => {
   const API = (window.NEOX_API_BASE || 'https://api.neox.loc.cc').replace(/\/$/, '');
   const EN = (document.documentElement.lang || '').toLowerCase().startsWith('en');
-  const TXT = EN ? {
+  const TXT = {
     sent: 'Sent. We reply within 1 business day.',
     sending: 'Sending…',
     missing: 'Please fill in your email and scenario.',
@@ -938,24 +938,6 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
     fbShort: 'Tell us what was missing (at least 2 characters).',
     fbSent: 'Received. Thank you — we read every note.',
     fbErr: 'Failed: '
-  } : {
-    sent: '已收到，1 个工作日内回复。',
-    sending: '发送中…',
-    missing: '请填写邮箱和场景。',
-    failed: '失败：',
-    retry: '请稍后重试',
-    copied: '已复制：',
-    title: '点击复制命令',
-    chosen: '已选方案：',
-    chosenSuffix: '（提交时自动附上）',
-    emailErr: '网络错误：',
-    emailTail: '；也可以直接写信到 ',
-    plans: { checkup: '门证付费体检 · ¥8,000', landing: '门证落地 · ¥68,000', private: '门证私有部署 · ¥148,000' },
-    fbSending: '发送中…',
-    fbThanks: '谢谢，已记下。',
-    fbShort: '说说哪里没讲清（至少 2 个字）。',
-    fbSent: '已收到，谢谢——每条都会看。',
-    fbErr: '失败：'
   };
 
   const ATTR_KEY = 'neox_attr_v1';

@@ -30,13 +30,13 @@ Payment schedule 40% / 30% / 30% (signing / delivery / closeout). Contracting pa
 - What if the verdict is no-go? You keep the written verdict and the evidence; there is no commitment to implementation and nothing further to pay.
 - Why should I trust the numbers? Every number links back to a runnable artifact or command; if your run disagrees with the page, your result wins.
 
-## Recomputable facts (2026-12-25, Neo main repository)
+## Recomputable facts (2026-12-28, Neo main repository)
 
-- Version: neox 0.35.0
-- Fast gates: `make -s gates-fast` → roster of 231, 194 executed and green (0 red), 4 undetermined for missing environment, 33 registered skips; about 3.2 seconds
-- /api endpoints: 47, in crates/neo-neox-cli/src/serve_opencode.rs
-- Tests: `cargo test --locked -p neo-neox-cli` → last recorded 287 passed / 287 (2026-12-21)
-- Evidence page: https://neox.loc.cc/evidence/ (every number links back to data/experiments/*.json)
+- Version: neox 20261227.1214.0
+- Gates: 397 registered; `make -s gates-fast` → fast roster 102: 65 judged, 0 red, 4 undetermined for missing environment, 33 registered skips; about 1.3 seconds
+- /api endpoints: 49, in crates/neo-neox-cli/src/serve_opencode.rs
+- Tests: `cargo test --locked -p neo-neox-cli` → last recorded 366 passed / 1 failed / 2 ignored (2026-12-28)
+- Evidence page: https://neox.loc.cc/evidence/ (raw data served from https://api.neox.loc.cc/data/experiments/*.json)
 
 ## Limits (what is not done is stated first)
 

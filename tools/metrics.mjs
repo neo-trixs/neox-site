@@ -3,12 +3,28 @@
 //
 // 为什么单独成模块：两处各写一套正则 = 两个判据，其中一个迟早变成装饰；
 // 而「CI 里说数字对」与「本地门说数字对」必须是同一句话。
-import { readFileSync } from 'node:fs';
-import { REPO } from '../tests/lib.mjs';
+// 事实源改为 Cloudflare D1 上的只读接口（仓库不再保存 evidence.json）：
+//   GET https://api.neox.loc.cc/data/evidence.json
+// 可用环境变量 NEOX_DATA_BASE 覆盖 API 基址。
+const DATA_BASE = (process.env.NEOX_DATA_BASE || 'https://api.neox.loc.cc').replace(/\/+$/, '');
+let CACHED_EVIDENCE = null;
 
-export function latestEvidence() {
-  const e = JSON.parse(readFileSync(REPO + 'evidence.json', 'utf8'));
-  return e.latest || (e.runs || [])[e.runs.length - 1] || {};
+export async function latestEvidence() {
+  const url = `${DATA_BASE}/data/evidence.json`;
+  let last = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const res = await fetch(url, { headers: { 'User-Agent': 'neox-site-verify/1' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const e = await res.json();
+      CACHED_EVIDENCE = e.latest || (e.runs || [])[e.runs.length - 1] || {};
+      return CACHED_EVIDENCE;
+    } catch (err) {
+      last = err;
+      await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+    }
+  }
+  throw new Error(`cannot fetch ${url}: ${last && last.message ? last.message : last}`);
 }
 
 // 单位 → 事实源字段。正则必须带单位，否则会把「8 大星系 / 7 步 / L3」算成数据。
@@ -38,7 +54,8 @@ const numbers = (s) => [...s.matchAll(/[\d,]+/g)].map((m) => Number(m[0].replace
  *  所以同一份判据既能在本地有头跑（布局+数字），也能在 CI 里无头跑（只数字）。
  *  两份正则各写一套就等于两个判据，其中一个迟早是装饰。 */
 export function compareNumbers(page, text, where, strict = true) {
-  const ev = latestEvidence();
+  if (!CACHED_EVIDENCE) throw new Error('latestEvidence() must be awaited before compareNumbers()');
+  const ev = CACHED_EVIDENCE;
   const src = {
     capability: ev.gates?.capability || {},
     arch_audit: ev.gates?.arch_audit || {},

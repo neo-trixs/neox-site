@@ -29,7 +29,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { serve, launch, chromePath } from '../tests/cdp.mjs';
 import { REPO } from '../tests/lib.mjs';
-import { compareNumbers } from './metrics.mjs';
+import { compareNumbers, latestEvidence } from './metrics.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
@@ -278,6 +278,7 @@ return JSON.stringify(out);
 
 async function main() {
   checkSelectors();
+  await latestEvidence();
 
   if (!chromePath()) {
     note('SKIP 布局断言（未找到 Chrome/Chromium）');

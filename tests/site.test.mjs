@@ -182,7 +182,7 @@ test('转化与 GEO 结构：FAQ 可见且与 JSON-LD 逐字一致，风险逆�
   const enL = readFileSync(REPO + 'llms.txt', 'utf8');
   const zhL = readFileSync(REPO + 'zh/llms.txt', 'utf8');
   for (const [name, txt] of [['llms.txt', enL], ['zh/llms.txt', zhL]]) {
-    assert.match(txt, /2026-12-25/, `${name} 日期`);
+    assert.match(txt, /2026-12-28/, `${name} 日期`);
     assert.match(txt, /FAQ|常见问题/, `${name} FAQ 摘要`);
   }
   assert.match(enL, /What if the verdict is no-go\?/);

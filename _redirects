@@ -1,0 +1,2 @@
+/evidence.json https://api.neox.loc.cc/data/evidence.json 302
+/data/experiments/* https://api.neox.loc.cc/data/experiments/:splat 302

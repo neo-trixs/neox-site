@@ -478,7 +478,7 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
 
 <section class="hero">
   <div class="wrap">
-    <div class="eyebrow"><span class="dot"></span>neox智能体 0.35.0 · 门证 · 1 周交付体检</div>
+    <div class="eyebrow"><span class="dot"></span>neox智能体 20261227.1214.0 · 门证 · 1 周交付体检</div>
     <h1>别再为「做完了」买单。<br>为<em>证据</em>买单。</h1>
     <p class="lede">
       <b>门证付费体检</b>：1 周固定费用审完你的软件交付流程，给出 10 条最值钱的交付判据、先行的书面 <b>go / no-go 结论</b>，以及第三方能照着复算的证据。
@@ -523,7 +523,7 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
           <div class="d">会话、提示、事件流、配置、模型提供方、插件……逐条实现；
             没做到的能力明确说不支持并关掉对应能力位，<span style="white-space:nowrap">不假装成功</span>。</div>
         </div>
-        <div class="v">47<small>/api 端点</small></div>
+        <div class="v">49<small>/api 端点</small></div>
         <pre class="cmd">grep -c '\.route("/api' crates/neo-neox-cli/src/serve_opencode.rs</pre>
       </div>
 
@@ -533,8 +533,8 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
           <div class="d">风格、索引漂移、真值面、派生计数、提交闭合性、能力拓扑……
             每道门槛都必须能区分「过」与「不过」；只会在注释里提一句的门，按 bug 处理。</div>
         </div>
-        <div class="v">194<small>道 · 约 3.2 秒</small></div>
-        <pre class="cmd">make -s gates-fast   <b># 名录 231 道：194 判 0 红 / 4 缺环境未判 / 33 登记跳过</b></pre>
+        <div class="v">397<small>道已登记门 · fast 层 65 道约 1.3 秒</small></div>
+        <pre class="cmd">make -s gates-fast   <b># fast 名录 102 道：65 判 0 红 / 4 缺环境未判 / 33 登记跳过；全登记 397 道</b></pre>
       </div>
 
       <div class="read">
@@ -543,7 +543,7 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
           <div class="d">引擎与壳之间的每一跳（服务登记、随机端口、runtime 绝对化、协议投影）都有单测钉住。
             我们只报「通过 / 总数」——红着的测试等于没有测试。</div>
         </div>
-        <div class="v">287<small>通过 / 287（2026-12-21 记录）</small></div>
+        <div class="v">366<small>通过 / 1 失败 / 2 忽略（2026-12-28 实测）</small></div>
         <pre class="cmd">cargo test --locked -p neo-neox-cli</pre>
       </div>
     </div>
@@ -574,7 +574,7 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
       <div class="node key">
         <div class="t">协议层</div>
         <div class="n">neox serve</div>
-        <div class="x">47 条 /api 端点 + SSE 事件流；口令自动生成，读不到就 401。</div>
+        <div class="x">49 条 /api 端点 + SSE 事件流；口令自动生成，读不到就 401。</div>
       </div>
       <div class="arrow">→</div>
       <div class="node">
@@ -652,7 +652,7 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
       <div class="card">
         <div class="tag">协议层</div>
         <h3>能被别的程序用</h3>
-        <p>47 条 /api 端点是公开契约：你自己的脚本、看板、批处理都能直接接上同一颗内核。</p>
+        <p>49 条 /api 端点是公开契约：你自己的脚本、看板、批处理都能直接接上同一颗内核。</p>
         <ul>
           <li><code>POST /api/session</code> → <code>/api/session/{id}/prompt</code></li>
           <li>事件流 <code>/api/event</code>（SSE）</li>
@@ -883,7 +883,7 @@ footer{padding:34px 0 44px;border-top:1px solid var(--line)}
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 21.4 12 12 21.4 2.6 12Z" fill="none" stroke="#143C56" stroke-width="1.4"/><path d="M12 7.4 16.6 12 12 16.6 7.4 12Z" fill="#B3321C"/></svg>
           neox智能体
         </div>
-        <div class="stamp">neox智能体 0.35.0 · 门证 · 判据先于承诺</div>
+        <div class="stamp">neox智能体 20261227.1214.0 · 门证 · 判据先于承诺</div>
         <div class="stamp" id="live-stats" hidden>
           实时来访：今日 <b id="ls-today">-</b> 次 · 累计 <b id="ls-total">-</b> 次
           <span style="opacity:.65">· 由 Cloudflare Workers + D1 记录，非静态数字</span>

@@ -54,3 +54,10 @@ CREATE TABLE IF NOT EXISTS feedback (
 );
 CREATE INDEX IF NOT EXISTS idx_feedback_ts ON feedback(ts);
 CREATE INDEX IF NOT EXISTS idx_feedback_helpful ON feedback(helpful);
+CREATE TABLE IF NOT EXISTS site_data (
+  key TEXT PRIMARY KEY,
+  content_type TEXT NOT NULL DEFAULT 'application/json; charset=utf-8',
+  body TEXT NOT NULL,
+  sha256 TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);

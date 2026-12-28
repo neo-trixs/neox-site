@@ -6,20 +6,38 @@
 本脚本只做三件事：读、算、渲染。数字与来源文件的链接由同一份循环产出，
 所以「有数字没出处」在结构上不可能出现。
 
+数据源改为 Cloudflare D1 上的只读接口（data/experiments 不再随仓库发布）：
+  GET https://api.neox.loc.cc/data/experiments/<name>.json
+可用环境变量 NEOX_DATA_BASE 覆盖 API 基址（默认 https://api.neox.loc.cc）。
+
 用法：python3 tools/build_evidence.py
+      python3 tools/build_evidence.py --check
 """
 from __future__ import annotations
 
 import json
+import os
 import pathlib
+import time
+import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-DATA = ROOT / "data" / "experiments"
+DATA_BASE = os.environ.get("NEOX_DATA_BASE", "https://api.neox.loc.cc").rstrip("/")
 OUT = ROOT / "evidence" / "index.html"
 
 
 def load(name: str) -> dict:
-    return json.loads((DATA / name).read_text(encoding="utf-8"))
+    url = f"{DATA_BASE}/data/experiments/{name}"
+    last = None
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "neox-site-build/1"})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:  # noqa: BLE001 - report the final error
+            last = exc
+            time.sleep(1.5 * (attempt + 1))
+    raise SystemExit(f"cannot fetch {url}: {last}")
 
 
 def money(v) -> str:
@@ -39,7 +57,7 @@ def table(headers: list[str], rows: list[list[str]]) -> str:
 def experiment(*, eid: str, title: str, question: str, method: str, judge: str,
                rows: list[list[str]], result: str, source: str, command: str,
                caveat: str) -> str:
-    src = f"../data/experiments/{source}"
+    src = f"{DATA_BASE}/data/experiments/{source}"
     return f"""
 <section class="exp" id="{eid}">
   <h2>{title}</h2>
@@ -194,7 +212,7 @@ def build() -> str:
 <body>
 <div class="wrap">
   <h1><em>2–7× more expensive</em> model tiers showed no observable pass-rate gain<br>on our real tasks</h1>
-  <p class="lede">Every number in the three tables below is computed from <code>data/experiments/*.json</code> and links back to that file;
+  <p class="lede">Every number in the three tables below is computed from <code>data/experiments/*.json</code> (published read-only at <code>{DATA_BASE}/data/experiments/</code>) and links back to that file;
      the criterion is an executable command or a locally computed ground truth, not "I read it and it looked fine". You can re-run it yourself.</p>
 
   <div class="top">
@@ -243,7 +261,7 @@ def main() -> int:
         # 否则手改过的数字会长期挂在公开页上，而 JSON 早已不是它描述的现实。
         have = OUT.read_text(encoding="utf-8") if OUT.is_file() else ""
         if have != html:
-            print("FAIL: evidence/index.html does not match data/experiments/*.json; re-run tools/build_evidence.py")
+            print(f"FAIL: evidence/index.html does not match {DATA_BASE}/data/experiments/*.json; re-run tools/build_evidence.py")
             return 1
         print("PASS: evidence page matches the raw JSON")
         return 0

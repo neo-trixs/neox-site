@@ -10,6 +10,9 @@
 //   POST /api/feedback                store one-tap helpfulness + optional text
 //   GET  /api/feedback                list feedback (Authorization: Bearer ADMIN_TOKEN)
 //   DELETE /api/feedback/:id          delete one feedback entry (admin)
+//   GET  /data                       list published data objects
+//   GET  /data/evidence.json         latest evidence snapshot (D1 site_data)
+//   GET  /data/experiments/<name>.json  experiment result JSON (D1 site_data)
 
 const ALLOWED_ORIGINS = [
   'https://neox.loc.cc',
@@ -461,6 +464,34 @@ export default {
           return { day: r.day, ts: r.ts, stats };
         });
         return json({ ok: true, pulses }, 200, origin);
+      }
+
+      if (p === '/data' && req.method === 'GET') {
+        const rows = await env.DB.prepare('SELECT key, content_type, sha256, updated_at FROM site_data ORDER BY key').all();
+        return json({ ok: true, objects: rows.results || [] }, 200, origin);
+      }
+
+      if (p.startsWith('/data/') && req.method === 'GET') {
+        const key = decodeURIComponent(p.slice('/data/'.length));
+        if (!/^(evidence\.json|experiments\/[A-Za-z0-9._-]+\.json)$/.test(key)) {
+          return json({ ok: false, error: 'not found' }, 404, origin);
+        }
+        const row = await env.DB.prepare('SELECT content_type, body, sha256, updated_at FROM site_data WHERE key = ?').bind(key).first();
+        if (!row) return json({ ok: false, error: 'not found' }, 404, origin);
+        const etag = `"${row.sha256}"`;
+        if (req.headers.get('If-None-Match') === etag) {
+          return new Response(null, { status: 304, headers: { ETag: etag, ...cors(origin) } });
+        }
+        return new Response(row.body, {
+          status: 200,
+          headers: {
+            'Content-Type': row.content_type || 'application/json; charset=utf-8',
+            'Cache-Control': 'public, max-age=300',
+            ETag: etag,
+            'X-Content-Type-Options': 'nosniff',
+            ...cors(origin),
+          },
+        });
       }
 
       return json({ ok: false, error: 'not found' }, 404, origin);

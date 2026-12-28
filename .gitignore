@@ -5,3 +5,6 @@ tests/tmp/
 _probe.html
 _*.tmp.html
 .wrangler/
+evidence.json
+data/
+.local/
