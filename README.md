@@ -1,6 +1,6 @@
 # Neo·Meta — site
 
-Static site for **Neo·Meta** (product: neox), v20261227.1214.0: a recomputable delivery-gates
+Static site for **Neo·Meta** (product: neox), v20261229.1123.0: a recomputable delivery-gates
 audit, sold in three fixed-scope tiers. No framework, no build step for the landing
 page: plain HTML, inline critical CSS, and a small inline script at the end of each page
 (no extra request).
@@ -48,7 +48,7 @@ All public numbers have one source of truth in the Neo repository and a command
 that reproduces them:
 
 ```sh
-python3 plugins/scripts/ops/nt_version.py current           # 20261227.1214.0
+python3 plugins/scripts/ops/nt_version.py current           # 20261229.1123.0
 make -s gates-fast   # fast roster 102: 65 judged, 0 red, 4 undetermined (env), 33 registered skips (~1.3s)
                      # 397 registered gates total
 grep -c '\.route("/api' crates/neo-neox-cli/src/serve_opencode.rs   # 49

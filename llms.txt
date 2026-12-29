@@ -32,7 +32,7 @@ Payment schedule 40% / 30% / 30% (signing / delivery / closeout). Contracting pa
 
 ## Recomputable facts (2026-12-28, Neo main repository)
 
-- Version: neox 20261227.1214.0
+- Version: neox 20261229.1123.0
 - Gates: 397 registered; `make -s gates-fast` → fast roster 102: 65 judged, 0 red, 4 undetermined for missing environment, 33 registered skips; about 1.3 seconds
 - /api endpoints: 49, in crates/neo-neox-cli/src/serve_opencode.rs
 - Tests: `cargo test --locked -p neo-neox-cli` → last recorded 366 passed / 1 failed / 2 ignored (2026-12-28)
