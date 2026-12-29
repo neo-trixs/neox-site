@@ -1,6 +1,6 @@
-# neox · GateProof — site
+# Neo·Meta — site
 
-Static site for **neox** / **GateProof** (v20261227.1214.0): a recomputable delivery-gates
+Static site for **Neo·Meta** (product: neox), v20261227.1214.0: a recomputable delivery-gates
 audit, sold in three fixed-scope tiers. No framework, no build step for the landing
 page: plain HTML, inline critical CSS, and a small inline script at the end of each page
 (no extra request).

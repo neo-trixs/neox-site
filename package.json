@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "neox智能体官网（neox.loc.cc）：静态页 + Cloudflare Worker 数据后端 + 回归测试",
+  "description": "Neo·Meta官网（neox.loc.cc）：静态页 + Cloudflare Worker 数据后端 + 回归测试",
   "scripts": {
     "setup": "node tests/setup.mjs",
     "test": "node tests/setup.mjs && node tests/html-check.mjs && node tools/check_responsive.mjs && node tests/galaxy.test.mjs && node --test cloudflare/worker.test.mjs tests/site.test.mjs",

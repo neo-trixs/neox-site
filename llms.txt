@@ -1,6 +1,6 @@
-# neox · GateProof
+# Neo·Meta
 
-> An independent consulting practice for recomputable software-delivery audits: one week to a go / no-go verdict plus an evidence list, credited 100% toward implementation. Product name: neox; practice name: GateProof.
+> An independent consulting practice for recomputable software-delivery audits: one week to a go / no-go verdict plus an evidence list, credited 100% toward implementation. Product name: neox; practice name: Neo·Meta.
 
 Canonical: https://neox.loc.cc/
 Chinese: https://neox.loc.cc/zh/
@@ -9,21 +9,21 @@ Contact: ruoxigod@icloud.com
 
 ## What is sold (three fixed-scope tiers, quotes valid 14 days)
 
-1. GateProof Audit — ¥8,000 CNY / 1 week
+1. Neo·Meta Audit — ¥8,000 CNY / 1 week
    - Current-state audit: the 10 highest-value delivery gates and why they matter
    - Written go / no-go verdict plus an evidence list; one online readout call
    - Credited 100% toward implementation
-2. GateProof Implementation (recommended) — ¥68,000 CNY / 4–5 weeks
+2. Neo·Meta Landing (recommended) — ¥68,000 CNY / 4–5 weeks
    - 20–60 pass/fail gates; numeric proof generators plus delivery traceability; wired into existing CI
    - One team handover and maintenance guide
-3. GateProof Private Deployment — ¥148,000 CNY / 6–8 weeks
+3. Neo·Meta Private Deployment — ¥148,000 CNY / 6–8 weeks
    - Everything above plus private deployment, operations guide, one remote installation, 30 days of email support
 
-Payment schedule 40% / 30% / 30% (signing / delivery / closeout). Contracting party is a natural person; GateProof is the registered business name used for billing.
+Payment schedule 40% / 30% / 30% (signing / delivery / closeout). Contracting party is a natural person; Neo·Meta is the registered business name used for billing.
 
 ## FAQ (same questions and answers as the visible FAQ and FAQPage JSON-LD)
 
-- What exactly is GateProof Audit? A fixed-fee, one-week audit of your software delivery process: the 10 highest-value delivery gates, an evidence list, and a written go / no-go verdict. The verdict comes first; every claim is traceable and recomputable.
+- What exactly is Neo·Meta Audit? A fixed-fee, one-week audit of your software delivery process: the 10 highest-value delivery gates, an evidence list, and a written go / no-go verdict. The verdict comes first; every claim is traceable and recomputable.
 - How much does it cost? ¥8,000 for the one-week audit. If the verdict is go and you continue to implementation, the fee is credited 100%; the quote is valid for 14 days.
 - How long does it take? One week from kickoff to written verdict; implementation takes 4–8 weeks.
 - What do I receive? A written go / no-go verdict, the 10 highest-value gates, an evidence list with recomputable claims, and one online readout call.
@@ -43,4 +43,4 @@ Payment schedule 40% / 30% / 30% (signing / delivery / closeout). Contracting pa
 - Sending a message from the window: /api chat is verified, the send click still needs human confirmation
 - Signed installer: not published yet, local builds only
 - Source code: the public repository contains only docs and evidence; source is not released with the installer
-- neox desktop has no standalone price; the only offering on sale is the GateProof service
+- neox desktop has no standalone price; the only offering on sale is the Neo·Meta service

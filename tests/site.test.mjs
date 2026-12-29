@@ -83,11 +83,11 @@ test('中文首页：归因、实时读数、方案带入、事件、表单、�
   await page.evaluate(`document.querySelector('[data-plan="checkup"]').click()`);
   await wait(100);
   assert.equal(await ev(page, `document.getElementById('form-plan').value`), 'checkup');
-  assert.match(await ev(page, `document.getElementById('chosen-plan').textContent`), /门证付费体检/);
+  assert.match(await ev(page, `document.getElementById('chosen-plan').textContent`), /Neo·Meta 付费体检/);
   assert.ok(requests.some((r) => r.path === '/api/event' && r.body.event === 'cta_click' && r.body.detail === 'plan-checkup'));
 
   // 原生校验：坏邮箱不触发提交
-  await page.evaluate(`(() => { const f = document.getElementById('msg-form'); f.elements.name.value='张三'; f.elements.email.value='bad'; f.elements.body.value='想看门证'; f.requestSubmit(); })()`);
+  await page.evaluate(`(() => { const f = document.getElementById('msg-form'); f.elements.name.value='张三'; f.elements.email.value='bad'; f.elements.body.value='想看Neo·Meta'; f.requestSubmit(); })()`);
   await wait(150);
   assert.equal(await ev(page, `document.getElementById('msg-form').elements.email.checkValidity()`), false);
   assert.ok(!requests.some((r) => r.path === '/api/message'));
@@ -145,8 +145,8 @@ test('英中双语结构：根站与证据页为英文，中文页保留在 /zh/
 
 test('转化与 GEO 结构：FAQ 可见且与 JSON-LD 逐字一致，风险逆转与 CTA 主次', () => {
   const pages = [
-    ['index.html', /Guide|\/|What exactly is GateProof Audit\?/],
-    ['zh/index.html', /门证体检到底是什么/],
+    ['index.html', /Guide|\/|What exactly is Neo·Meta Audit\?/],
+    ['zh/index.html', /Neo·Meta 体检到底是什么/],
   ];
   for (const [name, q] of pages) {
     const html = readFileSync(REPO + name, 'utf8');
@@ -198,7 +198,7 @@ test('英文页：英文文案、方案带入与提交', { timeout: 40000 }, asy
   assert.equal(await ev(page, `document.documentElement.lang`), 'en');
   await page.evaluate(`document.querySelector('[data-plan="landing"]').click()`);
   await wait(100);
-  assert.match(await ev(page, `document.getElementById('chosen-plan').textContent`), /Selected: GateProof Landing/);
+  assert.match(await ev(page, `document.getElementById('chosen-plan').textContent`), /Selected: Neo·Meta Landing/);
   assert.equal(await ev(page, `document.getElementById('form-plan').value`), 'landing');
   await page.evaluate(`(() => { const f = document.getElementById('msg-form'); f.elements.email.value='en@example.com'; f.elements.body.value='Need an audit'; f.requestSubmit(); })()`);
   assert.ok(await waitFor(page, `document.getElementById('msg-status').textContent.includes('Sent')`));
